@@ -1,0 +1,47 @@
+service: recipe-journey
+
+# TODO: GHCR のイメージ名
+image: TODO-github-user/recipe-journey
+
+servers:
+  web:
+    # TODO: 自宅 Debian のホスト名または IP
+    - TODO-debian-host
+
+proxy:
+  # TLS は Cloudflare Tunnel 側で終端する
+  ssl: false
+  # TODO: Cloudflare に載せるドメイン
+  host: TODO-recipe.example.com
+  healthcheck:
+    path: /up
+
+registry:
+  server: ghcr.io
+  username:
+    - KAMAL_REGISTRY_USERNAME
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - SECRET_KEY_BASE
+  clear:
+    SOLID_QUEUE_IN_PUMA: true
+    RAILS_LOG_LEVEL: info
+
+# SQLite の DB と ActiveStorage の画像がどちらも storage/ に入る
+volumes:
+  - "recipe_journey_storage:/rails/storage"
+
+asset_path: /rails/public/assets
+
+builder:
+  # TODO: デプロイ先のアーキテクチャに合わせる
+  arch: arm64
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  logs: app logs -f
+  migrate: app exec "bin/rails db:migrate"
+  seed: app exec "bin/rails db:seed"

@@ -1,0 +1,18 @@
+# Named Tunnel の設定例（①-c で実際の値を入れて config.yml として使う）。
+# 資格情報ファイルには秘密が入るのでリポジトリには置かない。
+
+# TODO: cloudflared tunnel create で出た UUID
+tunnel: TODO-tunnel-uuid
+credentials-file: /home/taku/.cloudflared/TODO-tunnel-uuid.json
+
+ingress:
+  # TODO: Cloudflare に載せるドメイン
+  - hostname: TODO-recipe.example.com
+    # kamal-proxy が 80 で受ける。ポートは外に公開していないので localhost 経由で届く。
+    service: http://localhost:80
+    originRequest:
+      # kamal-proxy のヘルスチェックと衝突しないよう素通しにする
+      noTLSVerify: true
+
+  # どれにも当たらないリクエストは 404
+  - service: http_status:404
