@@ -1,0 +1,20 @@
+<% content_for :title, "新しいパスワードの設定" %>
+
+<h1 class="mt-4 text-xl font-bold">新しいパスワードの設定</h1>
+
+<%= form_with url: password_path(params[:token]), method: :put, class: "mt-6 space-y-5" do |form| %>
+  <div>
+    <%= form.label :password, "新しいパスワード", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= form.label :password_confirmation, "新しいパスワード（確認）", class: "block text-sm font-medium text-stone-700" %>
+    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <%= form.submit "保存する",
+        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+<% end %>

@@ -1,0 +1,12 @@
+<div class="border-t border-stone-200 pt-5">
+  <div>
+    <%= optional_label form, :image, "写真" %>
+    <%= render "shared/image_field", form: form, attribute: :image, attached: cooking_record.image %>
+  </div>
+
+  <div class="mt-4">
+    <%= optional_label form, :comment, "感想" %>
+    <%= form.text_area :comment, rows: 3,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+</div>

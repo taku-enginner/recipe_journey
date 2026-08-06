@@ -1,0 +1,33 @@
+<% cooked = recipe_book.cooked_recipes_count %>
+
+<% if recipe_book.completed? %>
+  <div class="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-5 text-center">
+    <p class="text-2xl">🎉</p>
+    <p class="mt-1 font-bold text-amber-900"><%= recipe_book.title %> 完全制覇</p>
+    <p class="mt-1 text-sm text-amber-800">
+      <%= cooked %> / <%= recipe_book.total_recipes_count %> 品
+    </p>
+    <p class="mt-3 text-sm text-amber-900">あなたの料理の旅が完了しました</p>
+  </div>
+<% elsif recipe_book.progress_available? %>
+  <% rate = recipe_book.achievement_rate %>
+  <div class="mt-6 rounded-lg border border-stone-200 bg-white px-4 py-3">
+    <div class="flex items-baseline justify-between text-sm">
+      <span><%= cooked %> / <%= recipe_book.total_recipes_count %> 品</span>
+      <span class="font-bold">達成率 <%= rate %>%</span>
+    </div>
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-stone-200">
+      <div class="h-full rounded-full bg-stone-800" style="width: <%= [ rate, 100 ].min %>%"></div>
+    </div>
+    <p class="mt-2 text-xs text-stone-500">
+      残り <%= recipe_book.total_recipes_count - cooked %> 品
+    </p>
+  </div>
+<% else %>
+  <div class="mt-6 rounded-lg border border-stone-200 bg-white px-4 py-3">
+    <p class="text-sm"><%= cooked %> 品作った</p>
+    <p class="mt-1 text-xs text-stone-500">
+      <%= link_to "全レシピ数を入力", edit_recipe_book_path(recipe_book), class: "underline" %>すると達成率が出ます。
+    </p>
+  </div>
+<% end %>

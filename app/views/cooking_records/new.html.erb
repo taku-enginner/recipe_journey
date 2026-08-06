@@ -1,0 +1,11 @@
+<% content_for :title, "#{@recipe.name} を記録" %>
+
+<div class="text-sm text-stone-500">
+  <%= link_to "← #{@recipe.name}", recipe_book_recipe_path(@recipe_book, @recipe) %>
+</div>
+
+<h1 class="mt-4 text-xl font-bold"><%= @recipe.name %> を記録</h1>
+
+<div class="mt-6">
+  <%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>
+</div>

@@ -1,0 +1,50 @@
+<% content_for :title, "作った記録をつける" %>
+
+<div class="text-sm text-stone-500">
+  <%= link_to "← ホーム", root_path %>
+</div>
+
+<h1 class="mt-4 text-xl font-bold">どの料理を作った？</h1>
+
+<%= form_with url: new_record_path, method: :get,
+      data: { turbo_frame: "dishes", controller: "search", action: "input->search#submit" },
+      class: "mt-4" do |form| %>
+  <%= form.label :q, "料理名で探す", class: "sr-only" %>
+  <%= form.search_field :q, value: @query,
+        autocomplete: "off", autofocus: true,
+        class: "w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  <%# JS が動かないときも検索できるようにする。Enter での送信も有効になる %>
+  <%= form.submit "探す", class: "sr-only" %>
+<% end %>
+
+<%= turbo_frame_tag "dishes" do %>
+  <% if @query.present? %>
+    <% if @books_with_recipes.any? %>
+      <% @books_with_recipes.each do |book, recipes| %>
+        <section class="mt-6">
+          <h2 class="text-xs text-stone-500"><%= book.title %></h2>
+          <%= render "quick_records/recipe_list", book: book, recipes: recipes %>
+        </section>
+      <% end %>
+    <% else %>
+      <p class="mt-6 text-sm text-stone-500">
+        「<%= @query %>」に一致するレシピはありません。
+      </p>
+    <% end %>
+  <% elsif @favorite_recipes.any? %>
+    <section class="mt-6">
+      <h2 class="text-xs text-stone-500">★ お気に入り</h2>
+      <%= render "quick_records/recipe_list", book: nil, recipes: @favorite_recipes %>
+    </section>
+  <% else %>
+    <p class="mt-6 text-sm text-stone-500">
+      料理名を入力して探すか、下から新しく登録してください。
+    </p>
+  <% end %>
+
+  <div class="mt-8 border-t border-stone-200 pt-4">
+    <%= link_to "＋ 新しい料理を登録して記録", new_record_dish_path(q: @query),
+          data: { turbo_frame: "_top" },
+          class: "mt-3 block rounded-lg border border-stone-800 px-4 py-3 text-center text-sm font-medium text-stone-800" %>
+  </div>
+<% end %>

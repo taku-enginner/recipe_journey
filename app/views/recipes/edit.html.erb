@@ -1,0 +1,54 @@
+<% content_for :title, "#{@recipe.name} を編集" %>
+
+<div class="text-sm text-stone-500">
+  <%= link_to "← #{@recipe.name}", recipe_book_recipe_path(@recipe_book, @recipe) %>
+</div>
+
+<h1 class="mt-4 text-xl font-bold">レシピを編集</h1>
+
+<%= form_with model: [ @recipe_book, @recipe ], class: "mt-6 space-y-6" do |form| %>
+  <% if @recipe.errors.any? %>
+    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+      <ul class="list-inside list-disc">
+        <% @recipe.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= required_label form, :name, "レシピ名" %>
+    <%= form.text_field :name, required: true,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div class="border-t border-stone-200 pt-5">
+    <p class="text-sm font-medium text-stone-700">タグ</p>
+    <p class="mt-1 text-xs text-stone-500">
+      本を跨いで使えます（例: トマト、クリーム、魚介）。
+    </p>
+
+    <% if @available_tags.any? %>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <%= form.collection_check_boxes :tag_ids, @available_tags, :id, :name do |b| %>
+          <label class="inline-flex">
+            <%= b.check_box class: "peer sr-only" %>
+            <span class="cursor-pointer rounded-full border border-stone-300 bg-white px-3 py-1 text-sm peer-checked:border-stone-800 peer-checked:bg-stone-800 peer-checked:text-white">
+              <%= b.text %>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="mt-4">
+      <%= form.label :new_tag_names, "新しいタグを追加", class: "block text-xs text-stone-600" %>
+      <%= form.text_field :new_tag_names,
+            class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+    </div>
+  </div>
+
+  <%= form.submit "更新する",
+        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+<% end %>

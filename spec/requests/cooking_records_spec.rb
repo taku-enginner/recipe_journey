@@ -1,0 +1,165 @@
+require "rails_helper"
+
+RSpec.describe "CookingRecords", type: :request do
+  let(:user) { create(:user) }
+  let(:book) { create(:recipe_book, user: user, total_recipes_count: 100) }
+  let(:recipe) { create(:recipe, recipe_book: book, name: "カルボナーラ") }
+
+  describe "未認証" do
+    it "記録できない" do
+      post recipe_book_recipe_cooking_records_path(book, recipe),
+           params: { cooking_record: { cooked_at: Date.current, rating: 3 } }
+
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "認証済み" do
+    before { sign_in(user) }
+
+    describe "GET new" do
+      it "作った日に今日が入っている" do
+        get new_recipe_book_recipe_cooking_record_path(book, recipe)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(Date.current.to_s)
+      end
+    end
+
+    describe "POST" do
+      it "作った日と評価だけで記録できる" do
+        expect {
+          post recipe_book_recipe_cooking_records_path(book, recipe),
+               params: { cooking_record: { cooked_at: Date.current, rating: 4 } }
+        }.to change(CookingRecord, :count).by(1)
+
+        record = CookingRecord.last
+        expect(record.rating).to eq(4)
+        expect(record.comment).to be_blank
+        expect(response).to redirect_to(recipe_book_recipe_path(book, recipe))
+      end
+
+      it "記録するとレシピが作成済みになり達成率が上がる" do
+        expect(recipe.reload).not_to be_cooked
+        expect(book.reload.achievement_rate).to eq(0)
+
+        post recipe_book_recipe_cooking_records_path(book, recipe),
+             params: { cooking_record: { cooked_at: Date.current, rating: 3 } }
+
+        expect(recipe.reload).to be_cooked
+        expect(book.reload.achievement_rate).to eq(1)
+      end
+
+      it "評価がないと記録されない" do
+        expect {
+          post recipe_book_recipe_cooking_records_path(book, recipe),
+               params: { cooking_record: { cooked_at: Date.current, rating: nil } }
+        }.not_to change(CookingRecord, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "未来の日付は弾かれる" do
+        expect {
+          post recipe_book_recipe_cooking_records_path(book, recipe),
+               params: { cooking_record: { cooked_at: Date.current + 1, rating: 3 } }
+        }.not_to change(CookingRecord, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "写真を添付できる" do
+        file = Rack::Test::UploadedFile.new(
+          Rails.root.join("public/icon.png"), "image/png"
+        )
+
+        post recipe_book_recipe_cooking_records_path(book, recipe),
+             params: { cooking_record: { cooked_at: Date.current, rating: 5, image: file } }
+
+        expect(CookingRecord.last.image).to be_attached
+      end
+    end
+
+    describe "レシピ詳細での表示" do
+      it "履歴と回数・平均評価が出る" do
+        create(:cooking_record, :with_notes, recipe: recipe, rating: 3)
+        create(:cooking_record, recipe: recipe, rating: 5)
+
+        get recipe_book_recipe_path(book, recipe)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("2 回作った")
+        expect(response.body).to include("少し塩味が強かった")
+      end
+
+      it "感想も写真もない記録はその旨が出る" do
+        create(:cooking_record, recipe: recipe)
+
+        get recipe_book_recipe_path(book, recipe)
+
+        expect(response.body).to include("（写真・コメントなし）")
+      end
+    end
+
+    describe "本の詳細での分割表示" do
+      it "作った / 気になっている に分かれる" do
+        cooked = create(:recipe, recipe_book: book, name: "ボロネーゼ")
+        create(:cooking_record, recipe: cooked)
+        create(:recipe, recipe_book: book, name: "ペペロンチーノ")
+
+        get recipe_book_path(book)
+
+        expect(response.body).to include("作った")
+        expect(response.body).to include("気になっている")
+        expect(response.body).to include("ボロネーゼ")
+        expect(response.body).to include("ペペロンチーノ")
+        expect(response.body).to include("達成率")
+      end
+
+      it "全レシピ数が未入力の本では達成率を出さない" do
+        no_total = create(:recipe_book, :without_total, user: user)
+        r = create(:recipe, recipe_book: no_total)
+        create(:cooking_record, recipe: r)
+
+        get recipe_book_path(no_total)
+
+        expect(response.body).to include("1 品作った")
+        expect(response.body).not_to match(/達成率\s*\d+%/)
+      end
+    end
+
+    describe "更新と削除" do
+      let!(:record) { create(:cooking_record, recipe: recipe, rating: 2) }
+
+      it "評価を直せる" do
+        patch recipe_book_recipe_cooking_record_path(book, recipe, record),
+              params: { cooking_record: { cooked_at: record.cooked_at, rating: 5 } }
+
+        expect(record.reload.rating).to eq(5)
+      end
+
+      it "削除すると未作成に戻り達成率も下がる" do
+        expect(recipe.reload).to be_cooked
+
+        delete recipe_book_recipe_cooking_record_path(book, recipe, record)
+
+        expect(recipe.reload).not_to be_cooked
+        expect(book.reload.achievement_rate).to eq(0)
+      end
+    end
+
+    describe "他ユーザーのレシピへの記録" do
+      let(:others_book) { create(:recipe_book) }
+      let(:others_recipe) { create(:recipe, recipe_book: others_book) }
+
+      it "追加できない" do
+        expect {
+          post recipe_book_recipe_cooking_records_path(others_book, others_recipe),
+               params: { cooking_record: { cooked_at: Date.current, rating: 3 } }
+        }.not_to change(CookingRecord, :count)
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
+end

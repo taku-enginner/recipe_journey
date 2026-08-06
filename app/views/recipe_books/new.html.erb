@@ -1,0 +1,11 @@
+<% content_for :title, "レシピ本を追加" %>
+
+<div class="text-sm text-stone-500">
+  <%= link_to "← レシピ本", recipe_books_path %>
+</div>
+
+<h1 class="mt-4 text-xl font-bold">レシピ本を追加</h1>
+
+<div class="mt-6">
+  <%= render "form", recipe_book: @recipe_book %>
+</div>

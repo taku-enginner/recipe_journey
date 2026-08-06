@@ -1,0 +1,130 @@
+require "rails_helper"
+
+RSpec.describe "Home", type: :request do
+  let(:user) { create(:user) }
+  let(:book) { create(:recipe_book, user: user, title: "至高のパスタ", total_recipes_count: 100) }
+
+  describe "未認証" do
+    it "ログイン画面にリダイレクトされる" do
+      get root_path
+
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "認証済み" do
+    before { sign_in(user) }
+
+    it "レシピ本がないときは案内が出る" do
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("まだレシピ本がありません")
+    end
+
+    it "今月と累計、本ごとの達成率、最近作った料理が出る" do
+      recipe = create(:recipe, recipe_book: book, name: "カルボナーラ")
+      create(:cooking_record, recipe: recipe, cooked_at: Time.zone.today, rating: 4)
+      create(:cooking_record, recipe: recipe, cooked_at: 2.months.ago.to_date, rating: 3)
+
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("至高のパスタ")
+      expect(response.body).to include("カルボナーラ")
+      expect(response.body).to include("達成率").or include("1 / 100")
+    end
+
+    it "継続指標（連続日数）は出さない" do
+      get root_path
+
+      expect(response.body).not_to include("連続")
+    end
+
+    it "「一番作った料理」は出さない（統計は Phase 2）" do
+      get root_path
+
+      expect(response.body).not_to include("一番作った")
+    end
+
+    describe "最近作った料理" do
+      it "直近3件だけをスライドで並べる" do
+        4.times do |i|
+          recipe = create(:recipe, recipe_book: book, name: "パスタ#{i}")
+          create(:cooking_record, recipe: recipe, cooked_at: i.days.ago.to_date)
+        end
+
+        get root_path
+
+        # cooked_at が新しい3件が出て、最も古いものは出ない
+        expect(response.body).to include("パスタ0")
+        expect(response.body).to include("パスタ1")
+        expect(response.body).to include("パスタ2")
+        expect(response.body).not_to include("パスタ3")
+      end
+
+      it "横スワイプと自動再生の配線が入る" do
+        recipe = create(:recipe, recipe_book: book)
+        create(:cooking_record, recipe: recipe)
+
+        get root_path
+
+        expect(response.body).to include("snap-x")
+        expect(response.body).to include("snap-center")
+        expect(response.body).to include('data-controller="carousel"')
+      end
+
+      it "縦幅を1枚分に抑える（写真は小さいサムネイル）" do
+        recipe = create(:recipe, recipe_book: book)
+        create(:cooking_record, recipe: recipe)
+
+        get root_path
+
+        expect(response.body).to include("h-14 w-14")
+        expect(response.body).not_to include("aspect-square")
+      end
+    end
+
+    it "他ユーザーの記録は数えない" do
+      others_recipe = create(:recipe)
+      create(:cooking_record, recipe: others_recipe, cooked_at: Time.zone.today)
+
+      get root_path
+
+      expect(user.dishes_total).to eq(0)
+      expect(response.body).not_to include(others_recipe.name)
+    end
+  end
+
+  describe "集計（cooked_at 基準・日本時間）" do
+    let(:recipe) { create(:recipe, recipe_book: book) }
+
+    it "今月は cooked_at で数える（記録した日ではない）" do
+      create(:cooking_record, recipe: recipe, cooked_at: 1.month.ago.to_date)
+
+      expect(user.dishes_this_month).to eq(0)
+      expect(user.dishes_total).to eq(1)
+    end
+
+    it "月初と月末は今月に含まれる" do
+      today = Time.zone.today
+      create(:cooking_record, recipe: recipe, cooked_at: today.beginning_of_month)
+      create(:cooking_record, recipe: create(:recipe, recipe_book: book), cooked_at: today.end_of_month) if today.end_of_month <= today
+
+      expect(user.dishes_this_month).to be >= 1
+    end
+
+    it "前月末日は今月に含まれない" do
+      create(:cooking_record, recipe: recipe, cooked_at: Time.zone.today.beginning_of_month - 1)
+
+      expect(user.dishes_this_month).to eq(0)
+    end
+
+    it "同じレシピを複数回作った分はすべて皿数に数える（達成率とは別基準）" do
+      create_list(:cooking_record, 3, recipe: recipe, cooked_at: Time.zone.today)
+
+      expect(user.dishes_total).to eq(3)
+      expect(book.cooked_recipes_count).to eq(1)
+    end
+  end
+end

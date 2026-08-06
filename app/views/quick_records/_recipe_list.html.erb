@@ -1,0 +1,19 @@
+<ul class="mt-2 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+  <% recipes.each do |recipe| %>
+    <li>
+      <%= link_to new_recipe_book_recipe_cooking_record_path(recipe.recipe_book, recipe),
+            data: { turbo_frame: "_top" },
+            class: "flex items-center justify-between px-4 py-3" do %>
+        <span class="min-w-0 truncate">
+          <%= recipe.name %>
+          <% if book.nil? %>
+            <span class="ml-1 text-xs text-stone-400"><%= recipe.recipe_book.title %></span>
+          <% end %>
+        </span>
+        <span class="ml-2 shrink-0 text-xs text-stone-500">
+          <%= recipe.cooked? ? "#{recipe.cooked_count}回" : "未" %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

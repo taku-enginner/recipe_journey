@@ -1,0 +1,40 @@
+<%= form_with model: recipe_book, class: "space-y-5" do |form| %>
+  <% if recipe_book.errors.any? %>
+    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+      <ul class="list-inside list-disc">
+        <% recipe_book.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= required_label form, :title, "タイトル" %>
+    <%= form.text_field :title, required: true, autofocus: true,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= optional_label form, :author, "著者" %>
+    <%= form.text_field :author,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= optional_label form, :total_recipes_count, "全レシピ数" %>
+    <%= form.number_field :total_recipes_count, min: 1, inputmode: "numeric",
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+    <p class="mt-1 text-xs text-stone-500">
+      入力すると達成率が出ます。あとから入れてもかまいません。
+    </p>
+  </div>
+
+  <div>
+    <%= optional_label form, :cover_image, "表紙写真" %>
+    <%= render "shared/image_field", form: form, attribute: :cover_image, attached: recipe_book.cover_image %>
+  </div>
+
+  <%= form.submit recipe_book.persisted? ? "更新する" : "旅を始める",
+        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+<% end %>

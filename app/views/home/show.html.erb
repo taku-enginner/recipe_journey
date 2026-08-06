@@ -1,0 +1,96 @@
+<% content_for :title, "ホーム" %>
+
+<div>
+  <h1 class="text-xl font-bold">レシピジャーニー</h1>
+  <p class="mt-1 text-sm text-stone-500">レシピ本で旅をする。</p>
+</div>
+
+<section class="mt-6 grid grid-cols-2 gap-3">
+  <div class="rounded-lg border border-stone-200 bg-white px-4 py-3">
+    <p class="text-xs text-stone-500">今月</p>
+    <p class="mt-1 text-2xl font-bold"><%= @dishes_this_month %><span class="ml-1 text-sm font-normal text-stone-500">皿</span></p>
+  </div>
+  <div class="rounded-lg border border-stone-200 bg-white px-4 py-3">
+    <p class="text-xs text-stone-500">累計</p>
+    <p class="mt-1 text-2xl font-bold"><%= @dishes_total %><span class="ml-1 text-sm font-normal text-stone-500">皿</span></p>
+  </div>
+</section>
+
+<%= link_to "＋ 作った記録をつける", new_record_path,
+      class: "mt-4 block rounded-lg bg-stone-800 px-4 py-4 text-center font-medium text-white" %>
+
+<section class="mt-8">
+  <h2 class="text-sm font-medium text-stone-700">旅の進捗</h2>
+
+  <% if @recipe_books.any? %>
+    <ul class="mt-3 space-y-3">
+      <% @recipe_books.each do |book| %>
+        <li class="rounded-lg border border-stone-200 bg-white px-4 py-3">
+          <%= link_to book, class: "block" do %>
+            <div class="flex items-baseline justify-between">
+              <span class="min-w-0 truncate font-medium"><%= book.title %></span>
+              <% if book.completed? %>
+                <span class="ml-2 shrink-0 text-xs">🎉 制覇</span>
+              <% end %>
+            </div>
+
+            <% cooked = book.cooked_recipes_count %>
+            <% if book.progress_available? %>
+              <% rate = book.achievement_rate %>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200">
+                <div class="h-full rounded-full bg-stone-800" style="width: <%= [ rate, 100 ].min %>%"></div>
+              </div>
+              <p class="mt-1 text-xs text-stone-500">
+                <%= cooked %> / <%= book.total_recipes_count %> 品
+                <span class="ml-1 font-medium text-stone-700"><%= rate %>%</span>
+              </p>
+            <% else %>
+              <p class="mt-2 text-xs text-stone-500"><%= cooked %> 品作った</p>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-3 rounded-lg border border-dashed border-stone-300 p-6 text-center">
+      <p class="text-sm text-stone-500">まだレシピ本がありません。</p>
+      <%= link_to "レシピ本を追加", new_recipe_book_path,
+            class: "mt-4 inline-block rounded-lg bg-stone-800 px-4 py-2 text-sm text-white" %>
+    </div>
+  <% end %>
+</section>
+
+<% if @recent_records.any? %>
+  <section class="mt-8">
+    <h2 class="text-sm font-medium text-stone-700">最近作った料理</h2>
+
+    <ul class="mt-3 -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2"
+        data-controller="carousel">
+      <% @recent_records.each do |record| %>
+        <li class="w-[85%] shrink-0 snap-center">
+          <%= link_to recipe_book_recipe_path(record.recipe.recipe_book, record.recipe),
+                class: "flex gap-3 rounded-lg border border-stone-200 bg-white p-3" do %>
+            <div class="h-14 w-14 shrink-0 overflow-hidden rounded bg-stone-100">
+              <% if record.image.attached? %>
+                <%= image_tag record.image, class: "h-full w-full object-cover" %>
+              <% end %>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium"><%= record.recipe.name %></p>
+              <p class="mt-0.5 text-xs text-stone-500">
+                <%= l record.cooked_at, format: :short %>
+                <span class="ml-1"><%= render "shared/stars", rating: record.rating %></span>
+              </p>
+              <p class="mt-0.5 truncate text-xs text-stone-400"><%= record.recipe.recipe_book.title %></p>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<div class="mt-10 border-t border-stone-200 pt-4 text-sm">
+  <%= button_to "ログアウト", session_path, method: :delete, class: "text-stone-500 underline" %>
+</div>

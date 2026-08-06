@@ -1,0 +1,135 @@
+require "rails_helper"
+
+RSpec.describe "RecipeBooks", type: :request do
+  let(:user) { create(:user) }
+
+  describe "未認証" do
+    it "一覧はログイン画面にリダイレクトされる" do
+      get recipe_books_path
+
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "認証済み" do
+    before { sign_in(user) }
+
+    describe "GET /recipe_books" do
+      it "自分の本が並ぶ" do
+        mine = create(:recipe_book, user: user, title: "至高のパスタ")
+        others = create(:recipe_book, title: "他人のレシピ本")
+
+        get recipe_books_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(mine.title)
+        expect(response.body).not_to include(others.title)
+      end
+    end
+
+    describe "各画面が開ける" do
+      let!(:book) { create(:recipe_book, user: user) }
+
+      it "詳細" do
+        get recipe_book_path(book)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(book.title)
+      end
+
+      it "新規作成フォーム" do
+        get new_recipe_book_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("旅を始める")
+      end
+
+      it "編集フォーム" do
+        get edit_recipe_book_path(book)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("更新する")
+      end
+
+      it "全レシピ数が未入力の本でも詳細が開ける" do
+        no_total = create(:recipe_book, :without_total, user: user)
+
+        get recipe_book_path(no_total)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("全レシピ数は未入力")
+      end
+    end
+
+    describe "POST /recipe_books" do
+      it "全レシピ数なしでも作成できる" do
+        expect {
+          post recipe_books_path, params: { recipe_book: { title: "世界のパスタ" } }
+        }.to change(RecipeBook, :count).by(1)
+
+        book = RecipeBook.last
+        expect(book.user).to eq(user)
+        expect(book.total_recipes_count).to be_nil
+        expect(response).to redirect_to(book)
+      end
+
+      it "タイトルがないと作成されない" do
+        expect {
+          post recipe_books_path, params: { recipe_book: { title: "" } }
+        }.not_to change(RecipeBook, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    describe "PATCH /recipe_books/:id" do
+      it "あとから全レシピ数を入れられる" do
+        book = create(:recipe_book, :without_total, user: user)
+
+        patch recipe_book_path(book), params: { recipe_book: { total_recipes_count: 100 } }
+
+        expect(book.reload.total_recipes_count).to eq(100)
+        expect(book).to be_progress_available
+      end
+    end
+
+    describe "DELETE /recipe_books/:id" do
+      it "削除できる" do
+        book = create(:recipe_book, user: user)
+
+        expect { delete recipe_book_path(book) }.to change(RecipeBook, :count).by(-1)
+        expect(response).to redirect_to(recipe_books_path)
+      end
+    end
+
+    describe "他ユーザーのレシピ本" do
+      let(:others_book) { create(:recipe_book, title: "他人のレシピ本") }
+
+      it "表示できない" do
+        get recipe_book_path(others_book)
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "編集画面を開けない" do
+        get edit_recipe_book_path(others_book)
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "更新できない" do
+        patch recipe_book_path(others_book), params: { recipe_book: { title: "乗っ取り" } }
+
+        expect(response).to have_http_status(:not_found)
+        expect(others_book.reload.title).to eq("他人のレシピ本")
+      end
+
+      it "削除できない" do
+        delete recipe_book_path(others_book)
+
+        expect(response).to have_http_status(:not_found)
+        expect(RecipeBook.exists?(others_book.id)).to be true
+      end
+    end
+  end
+end

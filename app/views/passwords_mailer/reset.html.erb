@@ -1,0 +1,6 @@
+<p>
+  <%= link_to "こちらのページ", edit_password_url(@user.password_reset_token) %>からパスワードを再設定できます。
+</p>
+<p>
+  このリンクは発行から <%= (@user.password_reset_token_expires_in / 60).to_i %> 分で無効になります。
+</p>

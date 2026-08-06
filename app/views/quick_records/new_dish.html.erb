@@ -1,0 +1,66 @@
+<% content_for :title, "新しい料理を記録" %>
+
+<div class="text-sm text-stone-500">
+  <%= link_to "← 料理を探す", new_record_path %>
+</div>
+
+<h1 class="mt-4 text-xl font-bold">新しい料理を記録</h1>
+
+<% if @recipe_books.none? %>
+  <div class="mt-8 rounded-lg border border-dashed border-stone-300 p-6 text-center">
+    <p class="text-sm text-stone-500">レシピ本がまだありません。</p>
+    <%= link_to "レシピ本を追加", new_recipe_book_path,
+          class: "mt-5 inline-block rounded-lg bg-stone-800 px-4 py-2 text-sm text-white" %>
+  </div>
+<% else %>
+
+<%= form_with model: @cooking_record, url: records_path, class: "mt-6 space-y-6" do |form| %>
+  <% if @cooking_record.errors.any? %>
+    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+      <ul class="list-inside list-disc">
+        <% @cooking_record.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= required_label form, :recipe_book_id, "レシピ本" %>
+    <%= form.collection_select :recipe_book_id, @recipe_books, :id, :title,
+          { include_blank: "選択してください" },
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= required_label form, :recipe_name, "料理名" %>
+    <%= form.text_field :recipe_name, required: true, autofocus: true,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= required_label form, :cooked_at, "作った日" %>
+    <%= form.date_field :cooked_at, required: true, max: Date.current,
+          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= required_label form, :rating, "評価（★の数）" %>
+    <div class="mt-1 flex gap-2">
+      <% CookingRecord::RATINGS.each do |n| %>
+        <label class="flex-1">
+          <%= form.radio_button :rating, n, required: true, class: "peer sr-only" %>
+          <span class="block cursor-pointer rounded-lg border border-stone-300 bg-white py-2 text-center text-sm peer-checked:border-stone-800 peer-checked:bg-stone-800 peer-checked:text-white">
+            <%= n %>
+          </span>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render "cooking_records/optional_fields", form: form, cooking_record: @cooking_record %>
+
+  <%= form.submit "記録する",
+        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+<% end %>
+<% end %>
