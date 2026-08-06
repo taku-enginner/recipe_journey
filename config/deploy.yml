@@ -1,18 +1,21 @@
 service: recipe-journey
 
-# TODO: GHCR のイメージ名
-image: TODO-github-user/recipe-journey
+image: taku-enginner/recipe-journey
 
 servers:
   web:
-    # TODO: 自宅 Debian のホスト名または IP
-    - TODO-debian-host
+    # ~/.ssh/config の debian エントリを使う（User と鍵はそちらの設定に従う）。
+    # アプリの公開は Cloudflare Tunnel なので SSH ポートは外に開けない。
+    - debian
+
+# Kamal の既定は root。Debian 側は tak で運用しているので明示する。
+ssh:
+  user: tak
 
 proxy:
   # TLS は Cloudflare Tunnel 側で終端する
   ssl: false
-  # TODO: Cloudflare に載せるドメイン
-  host: TODO-recipe.example.com
+  host: recipe-journey.takakusagi.dev
   healthcheck:
     path: /up
 
@@ -37,8 +40,10 @@ volumes:
 asset_path: /rails/public/assets
 
 builder:
-  # TODO: デプロイ先のアーキテクチャに合わせる
-  arch: arm64
+  # デプロイ先は x86_64。手元は arm64 mac なので、
+  # QEMU エミュレーションを避けるためビルドはデプロイ先で行う。
+  arch: amd64
+  remote: ssh://debian
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"

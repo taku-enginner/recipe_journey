@@ -49,3 +49,6 @@
 
 # Selenium Manager が落とすドライバ
 /chromedriver
+
+# Kamal の秘密情報（GHCR のトークンと SECRET_KEY_BASE）
+/.kamal/secrets
