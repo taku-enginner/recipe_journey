@@ -18,6 +18,13 @@ proxy:
   host: recipe-journey.takakusagi.dev
   healthcheck:
     path: /up
+  run:
+    # 80/443 はホストの Apache が使っているので避ける。
+    # Tunnel は localhost に繋ぐだけなので、LAN には publish しない。
+    http_port: 8080
+    https_port: 8443
+    bind_ips:
+      - 127.0.0.1
 
 registry:
   server: ghcr.io
