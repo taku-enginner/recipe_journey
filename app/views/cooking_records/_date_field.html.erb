@@ -15,16 +15,16 @@
       </button>
     <% end %>
 
-    <button type="button"
-            class="grid h-12 w-16 place-items-center rounded-xl text-[17px]"
-            data-date-choice-target="pickerButton"
-            data-action="date-choice#openPicker"
-            aria-label="ほかの日を選ぶ">
-      📅
-    </button>
-
-    <%= date_field_tag :cooked_at_picker, nil, max: Date.current, class: "sr-only",
-          tabindex: -1, aria: { hidden: true },
-          data: { date_choice_target: "picker", action: "change->date-choice#pick" } %>
+    <%# date input を 📅 の上に透明で重ねる。スマホはこれを触れば
+        ネイティブのピッカーが開く。開かない環境のために showPicker も呼ぶ。 %>
+    <label class="relative grid h-12 w-16 place-items-center rounded-xl text-[17px]"
+           data-date-choice-target="pickerButton"
+           data-action="click->date-choice#openPicker">
+      <span aria-hidden="true">📅</span>
+      <%= date_field_tag :cooked_at_picker, nil, max: Date.current,
+            class: "absolute inset-0 h-full w-full cursor-pointer opacity-0",
+            aria: { label: "ほかの日を選ぶ" },
+            data: { date_choice_target: "picker", action: "change->date-choice#pick" } %>
+    </label>
   </div>
 </div>

@@ -16,12 +16,13 @@ export default class extends Controller {
   }
 
   // 📅 を押したときにピッカーを開く。
-  // sr-only の input は label 経由では開かないことがあるので明示的に呼ぶ。
+  // 触った先は透明な date input なので、スマホはこれ抜きでも開く。
+  // デスクトップは入力欄を押しただけでは開かないので showPicker を呼ぶ。
   openPicker() {
-    if (typeof this.pickerTarget.showPicker === "function") {
-      this.pickerTarget.showPicker()
-    } else {
-      this.pickerTarget.click()
+    try {
+      this.pickerTarget.showPicker?.()
+    } catch {
+      // すでにネイティブのピッカーが開いている場合。何もしない
     }
   }
 
