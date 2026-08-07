@@ -98,17 +98,23 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
       visit root_path
       carousel = find("[data-controller='carousel']")
 
-      expect(carousel.evaluate_script("this.scrollLeft")).to eq(0)
+      # カード3枚は実機幅だと 66px しか溢れないため、スクロールできる余地を作る。
+      # 見たいのはコントローラの挙動なので、幅だけ縮めて溢れを確実にする。
+      carousel.evaluate_script("this.style.maxWidth = '200px'")
+      start = carousel.evaluate_script("this.scrollLeft")
 
       # 自動再生は 4 秒間隔
       sleep 5
       moved = carousel.evaluate_script("this.scrollLeft")
-      expect(moved).to be > 0
+      expect(moved).to be > start
 
-      # 触ると止まる
-      carousel.click
+      # 触ると止まる。クリックはカードのリンクを踏んで遷移するので pointerdown だけ起こす
+      carousel.evaluate_script("this.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+      carousel.evaluate_script("this.scrollLeft = 0")
+      stopped = carousel.evaluate_script("this.scrollLeft")
+
       sleep 5
-      expect(carousel.evaluate_script("this.scrollLeft")).to be_within(2).of(moved)
+      expect(carousel.evaluate_script("this.scrollLeft")).to be_within(2).of(stopped)
     end
   end
 end
