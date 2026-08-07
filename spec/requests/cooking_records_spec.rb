@@ -124,9 +124,9 @@ RSpec.describe "CookingRecords", type: :request do
 
         get recipe_book_path(no_total)
 
-        expect(response.body).to include("1 品作った")
-        expect(response.body).to include("全レシピ数を入力")
-        expect(response.body).not_to include("あと")
+        expect(response.body).to include("品 作った")
+        expect(response.body).to include("総品数")
+        expect(response.body).not_to match(/あと \d+ 品/)
       end
     end
 

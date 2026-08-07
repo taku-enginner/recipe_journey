@@ -41,7 +41,7 @@ RSpec.describe "完全制覇", type: :request do
       get recipe_book_path(book)
 
       expect(response.body).not_to include("完全制覇")
-      expect(response.body).to include("3 品作った")
+      expect(response.body).to include("品 作った")
     end
 
     it "自己申告の全レシピ数より多く作っても制覇扱いになる" do

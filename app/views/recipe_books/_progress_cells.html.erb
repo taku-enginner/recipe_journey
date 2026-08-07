@@ -1,18 +1,22 @@
 <%# 進捗のマス目。分母がある本は 30 マスに正規化し、無い本はスタンプ台紙として
-    作った品数ぶんだけ埋め、末尾に破線のマスで「まだ続く」ことを示す。 %>
+    作った品数ぶんだけ埋め、末尾に破線のマスで「まだ続く」ことを示す。
+    濃色の帯の上に置くときは filled_color と dashed_color を渡す。 %>
+<% filled_color = local_assigns.fetch(:filled_color, "bg-tomato") %>
+<% dashed_color = local_assigns.fetch(:dashed_color, "border-paper-400") %>
+
 <div class="grid grid-cols-10 gap-[5px]">
   <% if recipe_book.progress_available? %>
     <% filled, empty = progress_cells(recipe_book) %>
     <% filled.times do %>
-      <span class="aspect-square w-full rounded-[3px] <%= completed_color || "bg-tomato" %>"></span>
+      <span class="aspect-square w-full rounded-[3px] <%= filled_color %>"></span>
     <% end %>
     <% empty.times do %>
       <span class="aspect-square w-full rounded-[3px] bg-track"></span>
     <% end %>
   <% else %>
     <% stamp_cells(recipe_book).times do %>
-      <span class="aspect-square w-full rounded-[3px] bg-tomato"></span>
+      <span class="aspect-square w-full rounded-[3px] <%= filled_color %>"></span>
     <% end %>
-    <span class="aspect-square w-full rounded-[3px] border border-dashed border-paper-400"></span>
+    <span class="aspect-square w-full rounded-[3px] border border-dashed <%= dashed_color %>"></span>
   <% end %>
 </div>

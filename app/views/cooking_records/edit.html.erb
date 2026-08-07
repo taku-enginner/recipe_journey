@@ -2,10 +2,19 @@
 
 <% content_for :header do %>
   <div class="flex items-center gap-3">
-    <%= link_to "‹", recipe_book_recipe_path(@recipe_book, @recipe), class: "text-lg text-ink-200" %>
+    <%= link_to "‹", recipe_book_recipe_path(@recipe_book, @recipe),
+          class: "-ml-2.5 grid size-11 place-items-center text-2xl text-ink-200" %>
     <h1 class="text-[17px] font-bold text-paper-50">記録を編集</h1>
   </div>
   <p class="mt-1 pl-7 text-xs text-ink-300"><%= @recipe.name %></p>
 <% end %>
 
 <%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>
+
+<%# 記録の削除はここだけ。一覧のカードには編集(✎)しか置かない %>
+<div class="mt-8 border-t border-dashed border-paper-300 pt-4 text-xs">
+  <%= button_to "この記録を削除",
+        recipe_book_recipe_cooking_record_path(@recipe_book, @recipe, @cooking_record),
+        method: :delete, class: "flex h-11 items-center text-tomato underline",
+        form: { data: { turbo_confirm: "この記録を削除します。よろしいですか？" } } %>
+</div>

@@ -3,12 +3,12 @@
 <div class="flex flex-col gap-1.5" data-controller="rating">
   <span class="text-xs font-bold tracking-wide text-ink-400">評価 <span class="text-tomato">＊</span></span>
 
-  <div class="flex h-[68px] items-center justify-center gap-3 rounded-xl border border-paper-400 bg-paper-100">
+  <div class="flex h-[68px] items-center justify-center gap-0.5 rounded-xl border border-paper-400 bg-paper-100">
     <% CookingRecord::RATINGS.each do |n| %>
       <%= form.radio_button :rating, n, required: true,
             class: "sr-only", data: { rating_target: "input" } %>
       <%= form.label :rating, value: n,
-            class: "cursor-pointer text-[36px] leading-none text-paper-400",
+            class: "grid size-12 cursor-pointer place-items-center text-[36px] leading-none text-paper-400",
             data: { rating_target: "star", action: "click->rating#select" } do %>
         ★<span class="sr-only"><%= n %></span>
       <% end %>

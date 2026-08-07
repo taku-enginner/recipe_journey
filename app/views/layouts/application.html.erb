@@ -52,13 +52,13 @@
 
     <% if Current.user %>
       <nav class="fixed inset-x-0 bottom-0 border-t border-paper-300 bg-paper-100 pb-[env(safe-area-inset-bottom)]">
-        <div class="relative mx-auto flex h-[76px] max-w-md items-start justify-between px-8 pt-3">
-          <%= link_to root_path, class: "flex w-16 flex-col items-center gap-1" do %>
+        <div class="relative mx-auto flex h-[88px] max-w-md items-start justify-between px-8 pt-3">
+          <%= link_to root_path, class: "flex h-14 w-20 flex-col items-center justify-start gap-1" do %>
             <span class="text-xl <%= "opacity-50" unless current_page?(root_path) %>">🏠</span>
             <span class="text-[11px] font-bold <%= current_page?(root_path) ? "text-tomato" : "text-ink-300" %>">ホーム</span>
           <% end %>
 
-          <%= link_to recipe_books_path, class: "flex w-16 flex-col items-center gap-1" do %>
+          <%= link_to recipe_books_path, class: "flex h-14 w-20 flex-col items-center justify-start gap-1" do %>
             <span class="text-xl <%= "opacity-50" unless controller_name == "recipe_books" %>">📚</span>
             <span class="text-[11px] font-bold <%= controller_name == "recipe_books" ? "text-tomato" : "text-ink-300" %>">レシピ本</span>
           <% end %>

@@ -57,7 +57,7 @@ RSpec.describe "RecipeBooks", type: :request do
         get recipe_book_path(no_total)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("全レシピ数を入力")
+        expect(response.body).to include("総品数")
       end
     end
 

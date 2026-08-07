@@ -68,7 +68,7 @@
             <% end %>
           </span>
 
-          <%= render "recipe_books/progress_cells", recipe_book: book, completed_color: nil %>
+          <%= render "recipe_books/progress_cells", recipe_book: book %>
 
           <span class="flex justify-between border-t border-dashed border-paper-300 pt-2.5 text-xs text-ink-400">
             <% if book.progress_available? %>
