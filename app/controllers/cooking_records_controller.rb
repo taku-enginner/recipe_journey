@@ -11,9 +11,14 @@ class CookingRecordsController < ApplicationController
 
   def create
     @cooking_record = @recipe.cooking_records.new(cooking_record_params)
+    was_completed = @recipe_book.completed?
 
     if @cooking_record.save
-      redirect_to recipe_path_for(@recipe), notice: notice_for_create
+      if !was_completed && @recipe_book.completed?
+        redirect_to recipe_book_completion_path(@recipe_book)
+      else
+        redirect_to recipe_path_for(@recipe), notice: notice_for_create
+      end
     else
       render :new, status: :unprocessable_content
     end

@@ -35,9 +35,14 @@ class QuickRecordsController < ApplicationController
 
     recipe = book.recipes.find_or_create_by!(name: name)
     @cooking_record.recipe = recipe
+    was_completed = book.completed?
 
     if @cooking_record.save
-      redirect_to recipe_book_recipe_path(book, recipe), notice: notice_for(book, recipe)
+      if !was_completed && book.completed?
+        redirect_to recipe_book_completion_path(book)
+      else
+        redirect_to recipe_book_recipe_path(book, recipe), notice: notice_for(book, recipe)
+      end
     else
       render :new_dish, status: :unprocessable_content
     end

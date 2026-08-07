@@ -30,8 +30,8 @@ RSpec.describe "完全制覇", type: :request do
       get recipe_book_path(book)
 
       expect(response.body).not_to include("完全制覇")
-      expect(response.body).to include("達成率 66%")
-      expect(response.body).to include("残り 1 品")
+      expect(response.body).to include("2 / 3")
+      expect(response.body).to include("あと 1 品")
     end
 
     it "全レシピ数が未入力の本では発火しない" do
@@ -72,7 +72,52 @@ RSpec.describe "完全制覇", type: :request do
     end
   end
 
+  describe "制覇の演出画面" do
+    it "制覇した本は開ける" do
+      book = create(:recipe_book, user: user, title: "至高のパスタ", total_recipes_count: 2)
+      cook_all(book, 2)
+
+      get recipe_book_completion_path(book)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("完全制覇")
+      expect(response.body).to include("皿")
+    end
+
+    it "まだ制覇していない本は詳細に戻す" do
+      book = create(:recipe_book, user: user, total_recipes_count: 3)
+      cook_all(book, 1)
+
+      get recipe_book_completion_path(book)
+
+      expect(response).to redirect_to(recipe_book_path(book))
+    end
+
+    it "他人の本は見られない" do
+      book = create(:recipe_book, user: create(:user), total_recipes_count: 1)
+
+      get recipe_book_completion_path(book)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "記録した瞬間のメッセージ" do
+    it "制覇した瞬間だけ演出に飛ばす" do
+      book = create(:recipe_book, user: user, total_recipes_count: 1)
+      recipe = create(:recipe, recipe_book: book)
+
+      post recipe_book_recipe_cooking_records_path(book, recipe),
+           params: { cooking_record: { cooked_at: Date.current, rating: 5 } }
+      expect(response).to redirect_to(recipe_book_completion_path(book))
+
+      # 制覇済みの本にもう1品足しても演出は繰り返さない
+      another = create(:recipe, recipe_book: book)
+      post recipe_book_recipe_cooking_records_path(book, another),
+           params: { cooking_record: { cooked_at: Date.current, rating: 4 } }
+      expect(response).to redirect_to(recipe_book_recipe_path(book, another))
+    end
+
     it "最後の1品を記録すると制覇を知らせる" do
       book = create(:recipe_book, user: user, title: "至高のパスタ", total_recipes_count: 2)
       cook_all(book, 1)

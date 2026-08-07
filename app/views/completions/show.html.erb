@@ -1,0 +1,66 @@
+<% content_for :title, "#{@recipe_book.title} 完全制覇" %>
+
+<%# 記録した直後の1回きりの演出。ナビを覆って全画面にする %>
+<div class="fixed inset-0 z-50 overflow-y-auto bg-[radial-gradient(circle_at_50%_34%,#4C4C33_0%,#2E2E20_70%)]">
+  <span class="absolute top-[120px] left-11 h-4 w-2.5 rotate-[24deg] bg-yolk"></span>
+  <span class="absolute top-24 right-14 h-4 w-2.5 -rotate-[18deg] bg-tomato"></span>
+  <span class="absolute top-[196px] left-24 h-3.5 w-2 rotate-[40deg] bg-[#EDF1E3]"></span>
+  <span class="absolute top-[212px] right-[88px] h-4 w-2 -rotate-[40deg] bg-yolk"></span>
+  <span class="absolute top-20 left-[150px] h-3.5 w-2 rotate-12 bg-tomato"></span>
+
+  <div class="relative mx-auto flex min-h-dvh max-w-md flex-col px-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <div class="flex flex-1 flex-col items-center justify-center gap-6 py-8 text-center">
+      <p class="text-[56px]">🎉</p>
+
+      <div class="flex flex-col gap-2.5">
+        <p class="text-[13px] font-bold tracking-[0.24em] text-yolk">COMPLETE</p>
+        <h1 class="text-3xl leading-snug font-black text-paper-50">完全制覇</h1>
+        <p class="text-[15px] leading-loose text-ink-200 text-pretty">
+          「<%= @recipe_book.title %>」<br>あなたの料理の旅が完了しました
+        </p>
+      </div>
+
+      <div class="flex w-full flex-col gap-3.5 rounded-2xl border border-yolk/45 bg-paper-50/5 p-4">
+        <%= render "recipe_books/progress_cells", recipe_book: @recipe_book, completed_color: "bg-yolk" %>
+
+        <div class="flex items-baseline justify-between border-t border-dashed border-yolk/40 pt-3">
+          <p class="flex items-baseline gap-1">
+            <span class="text-3xl leading-none font-black text-yolk"><%= @recipe_book.cooked_recipes_count %></span>
+            <span class="text-sm font-bold text-ink-200">/ <%= @recipe_book.total_recipes_count %> 品</span>
+          </p>
+          <% if (range = @recipe_book.journey_range) %>
+            <p class="text-xs text-ink-300">
+              <%= l range.begin, format: :month %> 〜 <%= l range.end, format: :month %>
+            </p>
+          <% end %>
+        </div>
+      </div>
+
+      <dl class="flex gap-6 text-xs text-ink-200">
+        <% if @recipe_book.average_rating %>
+          <div class="flex flex-col gap-0.5">
+            <dd class="text-xl font-black text-paper-50">★<%= @recipe_book.average_rating %></dd>
+            <dt>平均評価</dt>
+          </div>
+        <% end %>
+        <% if @recipe_book.journey_months %>
+          <div class="flex flex-col gap-0.5">
+            <dd class="text-xl font-black text-paper-50"><%= @recipe_book.journey_months %>ヶ月</dd>
+            <dt>旅の長さ</dt>
+          </div>
+        <% end %>
+        <div class="flex flex-col gap-0.5">
+          <dd class="text-xl font-black text-paper-50"><%= @recipe_book.dishes_count %></dd>
+          <dt>皿</dt>
+        </div>
+      </dl>
+    </div>
+
+    <div class="flex shrink-0 flex-col gap-2.5">
+      <%= link_to "旅の記録を見る", @recipe_book,
+            class: "flex h-14 items-center justify-center rounded-full bg-yolk text-[17px] font-bold text-yolk-900" %>
+      <%= link_to "閉じる", root_path,
+            class: "flex h-11 items-center justify-center text-[15px] text-ink-300" %>
+    </div>
+  </div>
+</div>

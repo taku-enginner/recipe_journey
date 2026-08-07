@@ -7,6 +7,8 @@ Rails.application.routes.draw do
   post "record"          => "quick_records#create",   as: :records
 
   resources :recipe_books do
+    resource :completion, only: :show
+
     resources :recipes, except: %i[ index new ] do
       resources :cooking_records, except: %i[ index show ]
       resource :favorite, only: %i[ create destroy ]
