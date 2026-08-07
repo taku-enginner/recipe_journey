@@ -1,0 +1,44 @@
+name: recipe-journey
+
+services:
+  rails-app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+
+    # docker compose exec で入ったときもアプリのディレクトリに居るように
+    working_dir: /workspaces/recipe_journey
+
+    volumes:
+      - ..:/workspaces/recipe_journey:cached
+      # gem はコンテナを作り直しても消えないようにボリュームへ
+      - bundle:/bundle
+
+    # ブラウザで手動確認するため。VS Code は forwardPorts で勝手に転送するが、
+    # CLI や素の compose では publish しないとホストから届かない。
+    # このマシンは 3000 が別アプリで埋まっているので既定を 3100 にしてある。
+    ports:
+      - "${DEV_PORT:-3100}:3000"
+
+    # js: true の system spec は chrome サービスに CDP で繋ぐ。
+    # ブラウザ側からアプリを見るホスト名はサービス名になる。
+    environment:
+      CHROME_URL: http://chrome:9222
+      CAPYBARA_HOST: rails-app
+      CAPYBARA_PORT: "3999"
+
+    # プロセスが終わってもコンテナを落とさない
+    command: sleep infinity
+
+    depends_on:
+      - chrome
+
+  # js: true の system spec 用。CDP を 9222 で待ち受ける。
+  # ホストで開発するときは bin/test-browser が同じイメージを立てる。
+  chrome:
+    image: chromedp/headless-shell:latest
+    restart: unless-stopped
+    shm_size: 2gb
+
+volumes:
+  bundle:
