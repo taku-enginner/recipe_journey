@@ -1,0 +1,30 @@
+<%# 作った日。カレンダーを開かせず [今日][昨日] で済ませ、それ以外だけ date input を使う。 %>
+<div class="flex flex-col gap-1.5" data-controller="date-choice">
+  <span class="text-xs font-bold tracking-wide text-ink-400">作った日 <span class="text-tomato">＊</span></span>
+
+  <%= form.hidden_field :cooked_at, data: { date_choice_target: "field" } %>
+
+  <div class="flex gap-2">
+    <% [ [ "今日", Date.current ], [ "昨日", Date.current - 1 ] ].each do |label, date| %>
+      <button type="button"
+              class="h-[46px] flex-1 rounded-xl text-[15px]"
+              data-date-choice-target="choice"
+              data-date-choice-value-param="<%= date.to_s %>"
+              data-action="date-choice#choose">
+        <%= label == "今日" ? "今日 #{date.strftime("%-m/%-d")}" : label %>
+      </button>
+    <% end %>
+
+    <button type="button"
+            class="grid h-[46px] w-[60px] place-items-center rounded-xl text-[17px]"
+            data-date-choice-target="pickerButton"
+            data-action="date-choice#openPicker"
+            aria-label="ほかの日を選ぶ">
+      📅
+    </button>
+
+    <%= date_field_tag :cooked_at_picker, nil, max: Date.current, class: "sr-only",
+          tabindex: -1, aria: { hidden: true },
+          data: { date_choice_target: "picker", action: "change->date-choice#pick" } %>
+  </div>
+</div>

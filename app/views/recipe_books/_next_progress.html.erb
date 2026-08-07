@@ -1,0 +1,14 @@
+<%# 記録した後の進捗を先に見せる。
+    すでに作ったレシピを作り直す場合は達成率が動かないので出さない。 %>
+<% if recipe.nil? || !recipe.cooked? %>
+  <% cooked = recipe_book.cooked_recipes_count + 1 %>
+  <p class="flex items-center gap-2.5 rounded-xl bg-paper-200 px-3.5 py-2.5 text-[13px] font-bold text-yolk-900">
+    <span class="text-[15px]">🚩</span>
+    <% if recipe_book.progress_available? %>
+      記録すると <%= cooked %> / <%= recipe_book.total_recipes_count %> 品
+      ・ あと <%= [ recipe_book.total_recipes_count - cooked, 0 ].max %> 品
+    <% else %>
+      記録すると <%= cooked %> 品目
+    <% end %>
+  </p>
+<% end %>

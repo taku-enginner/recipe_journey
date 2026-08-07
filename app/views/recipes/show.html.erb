@@ -63,7 +63,7 @@
           </div>
 
           <% if record.image.attached? %>
-            <%= image_tag record.image, class: "mt-3 w-full rounded object-cover" %>
+            <%= image_tag record.image.variant(:display), class: "mt-3 w-full rounded object-cover" %>
           <% end %>
 
           <% if record.comment.present? %>

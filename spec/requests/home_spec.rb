@@ -70,18 +70,17 @@ RSpec.describe "Home", type: :request do
         get root_path
 
         expect(response.body).to include("snap-x")
-        expect(response.body).to include("snap-center")
+        expect(response.body).to include("snap-start")
         expect(response.body).to include('data-controller="carousel"')
       end
 
-      it "縦幅を1枚分に抑える（写真は小さいサムネイル）" do
-        recipe = create(:recipe, recipe_book: book)
+      it "写真がない記録は料理名から推測した絵文字を出す" do
+        recipe = create(:recipe, recipe_book: book, name: "きのこのクリームパスタ")
         create(:cooking_record, recipe: recipe)
 
         get root_path
 
-        expect(response.body).to include("h-14 w-14")
-        expect(response.body).not_to include("aspect-square")
+        expect(response.body).to include("🍝")
       end
     end
 

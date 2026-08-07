@@ -1,11 +1,10 @@
 <% content_for :title, "#{@recipe.name} を記録" %>
 
-<div class="text-sm text-stone-500">
-  <%= link_to "← #{@recipe.name}", recipe_book_recipe_path(@recipe_book, @recipe) %>
-</div>
+<% content_for :header do %>
+  <div class="flex items-center gap-3">
+    <%= link_to "‹", recipe_book_recipe_path(@recipe_book, @recipe), class: "text-lg text-ink-200" %>
+    <h1 class="text-[17px] font-bold text-paper-50"><%= @recipe.name %> を記録</h1>
+  </div>
+<% end %>
 
-<h1 class="mt-4 text-xl font-bold"><%= @recipe.name %> を記録</h1>
-
-<div class="mt-6">
-  <%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>
-</div>
+<%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>

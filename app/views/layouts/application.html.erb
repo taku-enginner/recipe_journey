@@ -2,46 +2,70 @@
 <html lang="ja">
   <head>
     <title><%= content_for(:title) || "レシピジャーニー" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#3A3A2A">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="レシピジャーニー">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="レシピ旅">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="/icons/icon-180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-stone-50 text-stone-800">
-    <main class="mx-auto max-w-md px-4 pt-6 <%= Current.user ? "pb-24" : "pb-10" %>">
-      <% if notice.present? %>
-        <p class="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
-          <%= notice %>
-        </p>
-      <% end %>
-      <% if alert.present? %>
-        <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
-          <%= alert %>
-        </p>
+  <body class="bg-paper-50 font-sans text-ink-900">
+    <div class="mx-auto flex min-h-dvh max-w-md flex-col">
+      <%# 濃色のヘッダー帯。中身は各画面が content_for(:header) で差し込む %>
+      <% if content_for?(:header) %>
+        <header class="shrink-0 bg-ink-800 px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-6">
+          <%= yield :header %>
+        </header>
       <% end %>
 
-      <%= yield %>
-    </main>
+      <main class="flex-1 px-5 <%= content_for?(:header) ? "pt-4" : "pt-6" %> <%= Current.user ? "pb-28" : "pb-10" %>">
+        <% if notice.present? %>
+          <p class="mb-4 rounded-xl bg-olive-100 px-4 py-3 text-sm font-bold text-olive" role="status">
+            <%= notice %>
+          </p>
+        <% end %>
+        <% if alert.present? %>
+          <p class="mb-4 rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900" role="alert">
+            <%= alert %>
+          </p>
+        <% end %>
+
+        <%= yield %>
+      </main>
+    </div>
 
     <% if Current.user %>
-      <nav class="fixed inset-x-0 bottom-0 border-t border-stone-200 bg-white">
-        <div class="mx-auto flex max-w-md">
-          <%= link_to "ホーム", root_path,
-                class: "flex-1 py-4 text-center text-sm #{current_page?(root_path) ? "font-bold text-stone-900" : "text-stone-500"}" %>
-          <%= link_to "レシピ本", recipe_books_path,
-                class: "flex-1 py-4 text-center text-sm #{controller_name == "recipe_books" ? "font-bold text-stone-900" : "text-stone-500"}" %>
+      <nav class="fixed inset-x-0 bottom-0 border-t border-paper-300 bg-paper-100 pb-[env(safe-area-inset-bottom)]">
+        <div class="relative mx-auto flex h-[76px] max-w-md items-start justify-between px-8 pt-3">
+          <%= link_to root_path, class: "flex w-16 flex-col items-center gap-1" do %>
+            <span class="text-xl <%= "opacity-50" unless current_page?(root_path) %>">🏠</span>
+            <span class="text-[11px] font-bold <%= current_page?(root_path) ? "text-tomato" : "text-ink-300" %>">ホーム</span>
+          <% end %>
+
+          <%= link_to recipe_books_path, class: "flex w-16 flex-col items-center gap-1" do %>
+            <span class="text-xl <%= "opacity-50" unless controller_name == "recipe_books" %>">📚</span>
+            <span class="text-[11px] font-bold <%= controller_name == "recipe_books" ? "text-tomato" : "text-ink-300" %>">レシピ本</span>
+          <% end %>
+
+          <%= link_to "＋", new_record_path,
+                class: "absolute left-1/2 -top-6 grid size-[62px] -translate-x-1/2 place-items-center rounded-[20px] border-4 border-paper-50 bg-ink-800 text-3xl font-bold text-yolk",
+                aria: { label: "作った記録をつける" } %>
         </div>
       </nav>
     <% end %>

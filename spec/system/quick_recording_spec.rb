@@ -24,9 +24,9 @@ RSpec.describe "ホームから記録する", type: :system do
     expect(page).to have_content("1 回作った")
     expect(page).to have_content("あさりが良かった")
 
-    click_on "ホーム"
+    within("nav") { click_on "ホーム" }
     expect(page).to have_content("1 / 4 品")
-    expect(page).to have_content("25%")
+    expect(page).to have_content("あと 3 品")
   end
 
   it "お気に入りに入れると記録画面の初期表示に出る" do
@@ -39,8 +39,7 @@ RSpec.describe "ホームから記録する", type: :system do
     expect(page).not_to have_content("カルボナーラ")
 
     # レシピ詳細で ☆ を押す
-    click_on "ホーム"
-    click_on "レシピ本"
+    within("nav") { click_on "レシピ本" }
     click_on "至高のパスタ"
     click_on "カルボナーラ"
     click_on "☆"
@@ -48,7 +47,7 @@ RSpec.describe "ホームから記録する", type: :system do
     expect(page).to have_content("★")
 
     # 初期表示に出るようになり、そこから記録できる
-    click_on "ホーム"
+    within("nav") { click_on "ホーム" }
     click_on "＋ 作った記録をつける"
     expect(page).to have_content("お気に入り")
     expect(page).to have_content("カルボナーラ")

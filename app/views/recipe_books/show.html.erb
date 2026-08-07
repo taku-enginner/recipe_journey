@@ -7,7 +7,7 @@
 <div class="mt-4 flex gap-4">
   <div class="h-32 w-24 shrink-0 overflow-hidden rounded bg-stone-100">
     <% if @recipe_book.cover_image.attached? %>
-      <%= image_tag @recipe_book.cover_image, class: "h-full w-full object-cover" %>
+      <%= image_tag @recipe_book.cover_image.variant(:display), class: "h-full w-full object-cover" %>
     <% end %>
   </div>
 

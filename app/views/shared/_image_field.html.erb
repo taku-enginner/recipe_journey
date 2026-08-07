@@ -6,7 +6,7 @@
 
 <% if attached.attached? %>
   <div class="mt-2 flex items-center gap-3">
-    <%= image_tag attached, class: "h-20 w-20 rounded object-cover" %>
+    <%= image_tag attached.variant(:thumb), class: "h-20 w-20 rounded object-cover" %>
     <span class="text-xs text-stone-500">選び直すと差し替わります</span>
   </div>
 <% end %>

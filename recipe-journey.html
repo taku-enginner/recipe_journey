@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レシピジャーニー — Tailwind v4 マークアップ</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<!-- ===== ここを app/assets/stylesheets/application.css に入れる ===== -->
+<style type="text/tailwindcss">
+@theme {
+  --font-sans: "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
+
+  /* 紙 */
+  --color-paper-50:  #FDF8EC;   /* 画面背景 */
+  --color-paper-100: #FFFDF7;   /* カード面 */
+  --color-paper-200: #F3EAD6;   /* 面（写真なしの器） */
+  --color-paper-300: #EADFC4;   /* 罫線 */
+  --color-paper-400: #DDD2B4;   /* 入力枠 */
+  --color-paper-500: #C9BE9E;   /* 破線・弱い枠 */
+
+  /* 墨 */
+  --color-ink-900: #2E2A24;     /* 本文 */
+  --color-ink-800: #3A3A2A;     /* ヘッダー帯 */
+  --color-ink-700: #4E4E3A;     /* 帯の中の罫線 */
+  --color-ink-400: #8A8175;     /* 補助テキスト */
+  --color-ink-300: #A8A28C;     /* 帯の上の補助テキスト */
+  --color-ink-200: #D8D2BC;     /* 帯の上の本文 */
+
+  /* 食材のアクセント */
+  --color-tomato: #C1462F;      /* 主要導線・現在地 */
+  --color-tomato-50: #FBEAE5;   /* エラー面 */
+  --color-tomato-200: #E6BDB1;
+  --color-tomato-900: #8C2A18;
+  --color-yolk: #E8A83A;        /* ★評価・完全制覇 */
+  --color-yolk-100: #F7E3B4;
+  --color-yolk-900: #4A3208;
+  --color-olive: #6B7C46;       /* 補助（未使用面の緑） */
+  --color-olive-100: #E4EAD3;
+
+  --color-track: #F0E4CB;       /* 進捗の未達マス */
+}
+</style>
+<!-- ===== ここまで ===== -->
+
+<style>
+  /* デモ用の並べ方だけ。アプリ側には不要 */
+  body { background:#EFEAE0; }
+  .phone { width:390px; height:844px; }
+</style>
+</head>
+
+<body class="font-sans p-10">
+
+<header class="max-w-3xl mb-10 flex flex-col gap-3">
+  <p class="text-xs font-bold tracking-[0.18em] text-ink-400">TAILWIND v4 MARKUP</p>
+  <h1 class="text-3xl font-black text-ink-900">レシピジャーニー</h1>
+  <p class="text-[15px] leading-relaxed text-[#6B6358] text-pretty">
+    静的マークアップとダミーデータ。カスタム CSS は上の <code class="font-mono text-sm">@theme</code> のトークン定義だけで、
+    各画面はすべて素の Tailwind ユーティリティで組んでいます。<code class="font-mono text-sm">.phone</code> はデモ用の枠なので、
+    実装では <code class="font-mono text-sm">max-w-md mx-auto min-h-dvh</code> に置き換えてください。
+  </p>
+</header>
+
+<div class="flex flex-wrap gap-11 items-start">
+
+<!-- ================= ホーム ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">ホーム</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+
+    <!-- status bar (デモ用) -->
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+
+    <!-- ヘッダー帯 -->
+    <div class="shrink-0 bg-ink-800 px-5 pt-1 pb-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <span class="text-[13px] font-bold tracking-[0.14em] text-ink-200">レシピジャーニー</span>
+        <span class="text-base opacity-70">⚙</span>
+      </div>
+      <div class="flex items-end gap-5">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">今月</p>
+          <p class="flex items-baseline gap-1"><span class="text-[52px] font-black leading-none text-yolk">5</span><span class="text-[15px] font-bold text-ink-200">皿</span></p>
+        </div>
+        <div class="pb-2">
+          <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">累計</p>
+          <p class="flex items-baseline gap-1"><span class="text-[26px] font-black leading-tight text-paper-50">128</span><span class="text-[13px] font-bold text-ink-200">皿</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-5 pb-16 flex flex-col gap-4">
+
+      <!-- 最重要導線: 帯に半分かぶせる -->
+      <a href="#" class="-mt-6 h-[62px] shrink-0 rounded-full bg-tomato text-white text-lg font-bold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px">＋ 作った記録をつける</a>
+
+      <!-- 旅の進捗 -->
+      <div class="flex flex-col gap-3">
+        <h3 class="text-sm font-bold text-ink-900">旅の進捗</h3>
+
+        <article class="rounded-2xl border border-paper-300 bg-paper-100 p-4 shadow-[0_2px_0_var(--color-paper-300)] flex flex-col gap-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h4 class="truncate text-base font-bold text-ink-900">はじめてのイタリア家庭料理</h4>
+              <p class="text-xs text-ink-400">高橋 みどり</p>
+            </div>
+            <p class="shrink-0 flex items-baseline gap-px text-tomato"><span class="text-[38px] font-black leading-[0.9]">37</span><span class="text-[15px] font-black">%</span></p>
+          </div>
+
+          <!-- 進捗: 100品 = 30マス（1マス ≒ 3〜4品）。ERB では 30.times で塗り分け -->
+          <div class="grid grid-cols-10 gap-[5px]">
+            <span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span>
+            <span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-tomato"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span>
+            <span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span><span class="aspect-square w-full rounded-[3px] bg-track"></span>
+          </div>
+
+          <div class="flex justify-between border-t border-dashed border-paper-300 pt-2.5 text-xs text-[#6B6358]">
+            <span class="font-bold">37 / 100 品</span><span>あと 63 品</span>
+          </div>
+        </article>
+
+        <!-- 制覇済み -->
+        <article class="rounded-2xl bg-yolk p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h4 class="truncate text-base font-bold text-yolk-900">30分でできる和のおかず</h4>
+            <p class="text-xs font-bold text-[#7A5A16]">60 / 60 品 ・ 完全制覇</p>
+          </div>
+          <span class="shrink-0 text-3xl">🎉</span>
+        </article>
+      </div>
+
+      <!-- 最近作った料理: 横スワイプ -->
+      <div class="flex flex-col gap-2.5">
+        <h3 class="text-sm font-bold text-ink-900">最近作った料理</h3>
+        <div class="-mx-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 [scrollbar-width:none]">
+          <a href="#" class="w-[132px] shrink-0 snap-start flex flex-col gap-1.5">
+            <div class="grid h-[104px] place-items-center rounded-2xl border border-paper-300 bg-paper-200 text-[40px]">🍝</div>
+            <p class="truncate text-[13px] font-bold text-ink-900">きのこのクリームパスタ</p>
+            <p class="text-[11px] tracking-wider text-yolk">★★★★☆ <span class="text-ink-400">8/3</span></p>
+          </a>
+          <a href="#" class="w-[132px] shrink-0 snap-start flex flex-col gap-1.5">
+            <div class="grid h-[104px] place-items-center rounded-2xl border border-tomato-200/60 bg-tomato-50 text-[40px]">🍲</div>
+            <p class="truncate text-[13px] font-bold text-ink-900">豚バラと大根の煮物</p>
+            <p class="text-[11px] tracking-wider text-yolk">★★★★★ <span class="text-ink-400">7/31</span></p>
+          </a>
+          <a href="#" class="w-[132px] shrink-0 snap-start flex flex-col gap-1.5">
+            <div class="grid h-[104px] place-items-center rounded-2xl border border-olive/25 bg-olive-100 text-[40px]">🥗</div>
+            <p class="truncate text-[13px] font-bold text-ink-900">キャロットラペ</p>
+            <p class="text-[11px] tracking-wider text-yolk">★★★☆☆ <span class="text-ink-400">7/28</span></p>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下部ナビ: 実装では fixed inset-x-0 bottom-0 -->
+    <nav class="relative h-[88px] shrink-0 border-t border-paper-300 bg-paper-100 px-8 pt-3 flex items-start justify-between">
+      <a href="#" class="w-16 flex flex-col items-center gap-1"><span class="text-xl">🏠</span><span class="text-[11px] font-bold text-tomato">ホーム</span></a>
+      <a href="#" class="w-16 flex flex-col items-center gap-1"><span class="text-xl opacity-50">📚</span><span class="text-[11px] font-bold text-[#A69C8C]">レシピ本</span></a>
+      <a href="#" class="absolute left-1/2 -top-6 grid size-[62px] -translate-x-1/2 place-items-center rounded-[20px] border-4 border-paper-50 bg-ink-800 text-3xl font-bold text-yolk">＋</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ================= 記録の起点 ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">記録の起点（どの料理を作った？）</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+
+    <div class="shrink-0 bg-ink-800 px-5 pt-0.5 pb-4 flex flex-col gap-3.5">
+      <div class="flex items-center gap-3">
+        <a href="#" class="text-lg text-ink-200">✕</a>
+        <h1 class="text-[17px] font-bold text-paper-50">どの料理を作った？</h1>
+      </div>
+      <input type="search" autofocus placeholder="🔍 料理名で探す"
+             class="h-[50px] w-full rounded-xl bg-paper-50 px-3.5 text-base text-ink-900 placeholder:text-[#B5AC9B] outline-none caret-tomato">
+    </div>
+
+    <ul class="flex-1 overflow-y-auto px-5 pt-4 pb-5 flex flex-col gap-2">
+      <li class="pb-0.5 flex items-center gap-1.5"><span class="text-[13px] text-yolk">★</span><span class="text-[13px] font-bold text-ink-900">お気に入り</span><span class="text-xs text-ink-400">よく作る 6品</span></li>
+
+      <li><a href="#" class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-[10px] bg-paper-200 text-2xl">🍝</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-ink-900">きのこのクリームパスタ</span><span class="block text-xs text-ink-400">4回作った ・ 平均 ★4.0</span></span>
+        <span class="shrink-0 text-lg text-paper-500">›</span></a></li>
+
+      <li><a href="#" class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-[10px] bg-tomato-50 text-2xl">🍲</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-ink-900">豚バラと大根の煮物</span><span class="block text-xs text-ink-400">7回作った ・ 平均 ★4.6</span></span>
+        <span class="shrink-0 text-lg text-paper-500">›</span></a></li>
+
+      <li><a href="#" class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-[10px] bg-yolk-100/60 text-2xl">🥘</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-ink-900">鶏肉のトマト煮</span><span class="block text-xs text-ink-400">2回作った ・ 平均 ★4.5</span></span>
+        <span class="shrink-0 text-lg text-paper-500">›</span></a></li>
+
+      <li><a href="#" class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-[10px] bg-olive-100 text-2xl">🥗</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-ink-900">キャロットラペ</span><span class="block text-xs text-ink-400">3回作った ・ 平均 ★3.7</span></span>
+        <span class="shrink-0 text-lg text-paper-500">›</span></a></li>
+
+      <li><a href="#" class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#F1EDE2] text-2xl">🍳</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-base font-bold text-ink-900">スパニッシュオムレツ</span><span class="block text-xs text-ink-400">1回作った ・ ★4.0</span></span>
+        <span class="shrink-0 text-lg text-paper-500">›</span></a></li>
+    </ul>
+
+    <div class="shrink-0 border-t border-paper-300 px-5 pt-3 pb-7">
+      <a href="#" class="h-[54px] rounded-xl border-2 border-dashed border-paper-500 text-base font-bold text-[#6B6358] flex items-center justify-center gap-2">＋ 新しい料理を登録して記録</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 新しい料理を記録 ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">新しい料理を記録（1画面完結）</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+    <div class="shrink-0 bg-ink-800 px-5 pt-0.5 pb-4 flex items-center gap-3">
+      <a href="#" class="text-lg text-ink-200">‹</a><h1 class="text-[17px] font-bold text-paper-50">作った記録をつける</h1>
+    </div>
+
+    <form class="flex-1 overflow-y-auto px-5 pt-4 pb-3 flex flex-col gap-3.5">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">レシピ本</label>
+        <div class="relative">
+          <select class="h-[50px] w-full appearance-none rounded-xl border border-paper-400 bg-paper-100 pl-11 pr-9 text-[15px] font-bold text-ink-900 outline-none">
+            <option>はじめてのイタリア家庭料理</option><option>30分でできる和のおかず</option><option>スープの本</option>
+          </select>
+          <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px]">📗</span>
+          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-400">▾</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">料理名</label>
+        <input type="text" value="ミネストローネ" required
+               class="h-[50px] rounded-xl border-2 border-tomato bg-paper-100 px-3.5 text-[17px] font-bold text-ink-900 caret-tomato outline-none">
+      </div>
+
+      <!-- 作った日: 既定は「今日」。カレンダーを開かせない -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">作った日</label>
+        <div class="flex gap-2">
+          <button type="button" class="h-[46px] flex-1 rounded-xl bg-ink-800 text-[15px] font-bold text-paper-50">今日 8/6</button>
+          <button type="button" class="h-[46px] flex-1 rounded-xl border border-paper-400 bg-paper-100 text-[15px] text-[#6B6358]">昨日</button>
+          <label class="grid h-[46px] w-[60px] place-items-center rounded-xl border border-paper-400 bg-paper-100 text-[17px]">📅<input type="date" class="sr-only"></label>
+        </div>
+      </div>
+
+      <!-- ★評価: 逆順 flex + peer で hover/選択を表現（Stimulus で value を持たせる） -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">評価</label>
+        <div class="h-[68px] rounded-xl border border-paper-400 bg-paper-100 flex items-center justify-center gap-3">
+          <span class="text-[36px] leading-none text-yolk">★</span><span class="text-[36px] leading-none text-yolk">★</span><span class="text-[36px] leading-none text-yolk">★</span><span class="text-[36px] leading-none text-yolk">★</span><span class="text-[36px] leading-none text-[#E5DCC2]">★</span>
+        </div>
+      </div>
+
+      <div class="flex items-stretch gap-2.5">
+        <div class="w-[100px] shrink-0 flex flex-col gap-1.5">
+          <label class="text-xs text-[#A69C8C]">写真 <span class="text-[11px]">任意</span></label>
+          <label class="min-h-24 flex-1 rounded-xl border-2 border-dashed border-paper-500 bg-[#F7F0DE] flex flex-col items-center justify-center gap-1">
+            <span class="text-2xl">📷</span><span class="text-[11px] text-ink-400">撮る</span>
+            <input type="file" accept="image/*" capture="environment" class="sr-only">
+          </label>
+        </div>
+        <div class="flex-1 flex flex-col gap-1.5">
+          <label class="text-xs text-[#A69C8C]">感想 <span class="text-[11px]">任意</span></label>
+          <textarea rows="3" placeholder="次はベーコン多めで"
+                    class="flex-1 resize-none rounded-xl border border-paper-400 bg-paper-100 px-3.5 py-2.5 text-sm leading-relaxed text-ink-900 placeholder:text-[#B5AC9B] outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- 記録後の進捗を先出し。入力は増やさない -->
+      <p class="rounded-xl bg-paper-200 px-3.5 py-2.5 text-[13px] font-bold text-yolk-900 flex items-center gap-2.5"><span class="text-[15px]">🚩</span>記録すると 38 / 100 品 ・ あと 62 品</p>
+    </form>
+
+    <div class="shrink-0 px-5 pt-2.5 pb-7">
+      <button class="h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px">この内容で記録する</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= レシピ本一覧 ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">レシピ本一覧</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+    <div class="shrink-0 bg-ink-800 px-5 pt-0.5 pb-4 flex items-end justify-between">
+      <div><h1 class="text-[22px] font-black text-paper-50">レシピ本</h1><p class="mt-1 text-xs text-ink-300">3冊 ・ 105 / 205 品</p></div>
+      <a href="#" class="text-sm font-bold text-yolk">＋ 追加</a>
+    </div>
+
+    <ul class="flex-1 overflow-y-auto px-5 pt-4 pb-16 flex flex-col gap-3">
+      <li><a href="#" class="rounded-2xl border border-paper-300 bg-paper-100 p-3.5 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+        <span class="grid h-[88px] w-16 shrink-0 place-items-center rounded border border-olive/30 bg-olive-100 text-3xl">📗</span>
+        <span class="min-w-0 flex-1 flex flex-col gap-2">
+          <span class="block"><span class="block truncate text-base font-bold text-ink-900">はじめてのイタリア家庭料理</span><span class="mt-0.5 block text-xs text-ink-400">高橋 みどり</span></span>
+          <span class="mt-auto flex items-end justify-between"><span class="text-xs font-bold text-[#6B6358]">37 / 100 品</span><span class="flex items-baseline gap-px text-tomato"><span class="text-[26px] font-black leading-[0.9]">37</span><span class="text-xs font-black">%</span></span></span>
+          <span class="block h-2 overflow-hidden rounded bg-track"><span class="block h-full w-[37%] bg-tomato"></span></span>
+        </span></a></li>
+
+      <li><a href="#" class="rounded-2xl bg-yolk p-3.5 flex gap-3">
+        <span class="grid h-[88px] w-16 shrink-0 place-items-center rounded border border-[#D69A2C] bg-yolk-100 text-3xl">📙</span>
+        <span class="min-w-0 flex-1 flex flex-col gap-2">
+          <span class="block"><span class="block truncate text-base font-bold text-yolk-900">30分でできる和のおかず</span><span class="mt-0.5 block text-xs text-[#7A5A16]">中村 あきら</span></span>
+          <span class="mt-auto flex items-end justify-between"><span class="text-xs font-bold text-yolk-900">60 / 60 品</span><span class="whitespace-nowrap text-[15px] font-black text-yolk-900">🎉 制覇</span></span>
+          <span class="block h-2 rounded bg-yolk-900"></span>
+        </span></a></li>
+
+      <li><a href="#" class="rounded-2xl border border-paper-300 bg-paper-100 p-3.5 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+        <span class="grid h-[88px] w-16 shrink-0 place-items-center rounded border border-tomato-200 bg-tomato-50 text-3xl">📕</span>
+        <span class="min-w-0 flex-1 flex flex-col gap-2">
+          <span class="block"><span class="block truncate text-base font-bold text-ink-900">スープの本</span><span class="mt-0.5 block text-xs text-ink-400">佐々木 なつ</span></span>
+          <span class="mt-auto flex items-end justify-between"><span class="text-xs font-bold text-[#6B6358]">8 / 45 品</span><span class="flex items-baseline gap-px text-tomato"><span class="text-[26px] font-black leading-[0.9]">18</span><span class="text-xs font-black">%</span></span></span>
+          <span class="block h-2 overflow-hidden rounded bg-track"><span class="block h-full w-[18%] bg-tomato"></span></span>
+        </span></a></li>
+    </ul>
+
+    <nav class="relative h-[88px] shrink-0 border-t border-paper-300 bg-paper-100 px-8 pt-3 flex items-start justify-between">
+      <a href="#" class="w-16 flex flex-col items-center gap-1"><span class="text-xl opacity-50">🏠</span><span class="text-[11px] font-bold text-[#A69C8C]">ホーム</span></a>
+      <a href="#" class="w-16 flex flex-col items-center gap-1"><span class="text-xl">📚</span><span class="text-[11px] font-bold text-tomato">レシピ本</span></a>
+      <a href="#" class="absolute left-1/2 -top-6 grid size-[62px] -translate-x-1/2 place-items-center rounded-[20px] border-4 border-paper-50 bg-ink-800 text-3xl font-bold text-yolk">＋</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ================= レシピ本の詳細 ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">レシピ本の詳細</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+
+    <header class="shrink-0 bg-ink-800 px-5 pt-0.5 pb-5 flex flex-col gap-4">
+      <div class="flex items-center gap-3"><a href="#" class="text-lg text-ink-200">‹</a><span class="text-[13px] text-ink-300">レシピ本</span></div>
+      <div class="flex gap-3.5">
+        <span class="grid h-[92px] w-[66px] shrink-0 place-items-center rounded bg-olive-100 text-3xl">📗</span>
+        <div class="min-w-0 flex-1 flex flex-col gap-2.5">
+          <div><h1 class="text-lg font-black leading-snug text-paper-50">はじめてのイタリア家庭料理</h1><p class="mt-1 text-xs text-ink-300">高橋 みどり</p></div>
+          <div class="mt-auto flex items-baseline justify-between">
+            <p class="flex items-baseline gap-0.5 text-yolk"><span class="text-3xl font-black leading-[0.9]">37</span><span class="text-[13px] font-black">%</span></p>
+            <p class="text-xs text-ink-200">37 / 100 ・ あと 63 品</p>
+          </div>
+          <div class="h-2 overflow-hidden rounded bg-paper-50/20"><div class="h-full w-[37%] bg-yolk"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-5 pt-4 pb-5 flex flex-col gap-3.5">
+      <!-- 1行で追加 -->
+      <form class="shrink-0 flex h-[46px] items-center gap-2.5 rounded-xl border border-dashed border-paper-500 bg-paper-100 px-3.5">
+        <span class="text-[15px] font-black text-tomato">＋</span>
+        <input type="text" placeholder="レシピ名を入力して追加" class="w-full bg-transparent text-sm text-ink-900 placeholder:text-[#A69C8C] outline-none">
+      </form>
+
+      <section class="flex flex-col gap-2">
+        <h2 class="flex items-baseline gap-2"><span class="text-[13px] font-bold text-ink-900">作った</span><span class="text-xs text-ink-400">37品</span></h2>
+        <ul class="flex flex-col gap-1.5">
+          <li><a href="#" class="rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-tomato">☑</span><span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">きのこのクリームパスタ</span><span class="shrink-0 text-xs text-yolk">★4回</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-tomato">☑</span><span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">カルボナーラ</span><span class="shrink-0 text-xs text-yolk">★2回</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-tomato">☑</span><span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">鶏肉のトマト煮</span><span class="shrink-0 text-xs text-yolk">★2回</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-tomato">☑</span><span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">キャロットラペ</span><span class="shrink-0 text-xs text-yolk">★3回</span></a></li>
+        </ul>
+      </section>
+
+      <section class="flex flex-col gap-2">
+        <h2 class="flex items-baseline gap-2"><span class="text-[13px] font-bold text-ink-900">気になっている</span><span class="text-xs text-ink-400">63品</span></h2>
+        <ul class="flex flex-col gap-1.5">
+          <li><a href="#" class="rounded-[10px] border border-paper-300 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-paper-500">☐</span><span class="text-[15px] text-[#6B6358]">ミネストローネ</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-paper-500">☐</span><span class="text-[15px] text-[#6B6358]">アクアパッツァ</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-paper-500">☐</span><span class="text-[15px] text-[#6B6358]">パンナコッタ</span></a></li>
+          <li><a href="#" class="rounded-[10px] border border-paper-300 px-3.5 py-2.5 flex items-center gap-2.5"><span class="text-sm text-paper-500">☐</span><span class="text-[15px] text-[#6B6358]">リゾット・アイ・フンギ</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ================= レシピの詳細 ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">レシピの詳細</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+
+    <header class="shrink-0 bg-ink-800 px-5 pt-0.5 pb-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between"><a href="#" class="text-lg text-ink-200">‹</a><button class="text-[22px] text-yolk">★</button></div>
+      <div class="flex flex-col gap-1.5">
+        <h1 class="text-2xl font-black text-paper-50">きのこのクリームパスタ</h1>
+        <p class="text-xs text-ink-300">はじめてのイタリア家庭料理</p>
+        <ul class="mt-1 flex gap-1.5">
+          <li class="rounded-full border border-ink-700 px-2.5 py-0.5 text-[11px] text-ink-200">パスタ</li>
+          <li class="rounded-full border border-ink-700 px-2.5 py-0.5 text-[11px] text-ink-200">15分</li>
+          <li class="rounded-full border border-ink-700 px-2.5 py-0.5 text-[11px] text-ink-200">きのこ</li>
+        </ul>
+      </div>
+      <div class="flex items-baseline gap-3.5 border-t border-ink-700 pt-3">
+        <p class="flex items-baseline gap-1"><span class="text-[26px] font-black leading-none text-paper-50">4</span><span class="text-[13px] font-bold text-ink-200">回作った</span></p>
+        <p class="text-[13px] tracking-wider text-yolk">★★★★☆ <span class="text-ink-300">平均 4.0</span></p>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-5 pt-4 pb-5 flex flex-col gap-3.5">
+      <a href="#" class="h-[52px] shrink-0 rounded-full bg-tomato text-base font-bold text-white shadow-[0_6px_16px_rgba(193,70,47,0.28)] flex items-center justify-center">＋ 作った記録を追加</a>
+
+      <h2 class="flex items-baseline gap-2"><span class="text-[13px] font-bold text-ink-900">旅の記録</span><span class="text-xs text-ink-400">4件</span></h2>
+
+      <ol class="flex flex-col gap-2.5">
+        <li class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+          <span class="grid size-[66px] shrink-0 place-items-center rounded-[10px] bg-paper-200 text-3xl">🍝</span>
+          <div class="min-w-0 flex-1 flex flex-col gap-1"><div class="flex items-baseline justify-between"><time class="text-[13px] font-bold text-ink-900">8月3日</time><span class="text-xs tracking-wider text-yolk">★★★★☆</span></div><p class="text-[13px] leading-relaxed text-[#6B6358]">生クリーム半量でも十分だった</p></div>
+        </li>
+        <li class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+          <span class="grid size-[66px] shrink-0 place-items-center rounded-[10px] bg-[#F1EDE2] text-2xl opacity-60">🍳</span>
+          <div class="min-w-0 flex-1 flex flex-col gap-1"><div class="flex items-baseline justify-between"><time class="text-[13px] font-bold text-ink-900">6月19日</time><span class="text-xs tracking-wider text-yolk">★★★★☆</span></div><p class="text-[13px] leading-relaxed text-[#6B6358]">しめじ＋エリンギ</p></div>
+        </li>
+        <li class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+          <span class="grid size-[66px] shrink-0 place-items-center rounded-[10px] bg-paper-200 text-3xl">🍝</span>
+          <div class="min-w-0 flex-1 flex flex-col gap-1"><div class="flex items-baseline justify-between"><time class="text-[13px] font-bold text-ink-900">4月2日</time><span class="text-xs tracking-wider text-yolk">★★★☆☆</span></div><p class="text-[13px] leading-relaxed text-[#6B6358]">塩が足りず</p></div>
+        </li>
+        <li class="rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)] flex gap-3">
+          <span class="grid size-[66px] shrink-0 place-items-center rounded-[10px] bg-[#F1EDE2] text-2xl opacity-60">🍳</span>
+          <div class="min-w-0 flex-1 flex flex-col gap-1"><div class="flex items-baseline justify-between"><time class="text-[13px] font-bold text-ink-900">2月11日</time><span class="text-xs tracking-wider text-yolk">★★★★★</span></div><p class="text-[13px] leading-relaxed text-[#6B6358]">はじめて作った</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 完全制覇モーダル ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">完全制覇モーダル（記録直後）</h2>
+  <div class="phone relative overflow-hidden rounded-[42px] border border-[#E0D9CA] shadow-2xl flex flex-col bg-[radial-gradient(circle_at_50%_34%,#4C4C33_0%,#2E2E20_70%)]">
+    <!-- 紙吹雪: CSS のみ。Stimulus で .animate-* を付け外し -->
+    <span class="absolute left-11 top-[120px] h-4 w-2.5 rotate-[24deg] bg-yolk"></span>
+    <span class="absolute right-14 top-24 h-4 w-2.5 -rotate-[18deg] bg-tomato"></span>
+    <span class="absolute left-24 top-[196px] h-3.5 w-2 rotate-[40deg] bg-[#EDF1E3]"></span>
+    <span class="absolute right-[88px] top-[212px] h-4 w-2 -rotate-[40deg] bg-yolk"></span>
+    <span class="absolute left-[150px] top-20 h-3.5 w-2 rotate-12 bg-tomato"></span>
+
+    <div class="relative h-11 shrink-0 px-6 flex items-center justify-between text-[13px] font-bold text-ink-200"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+
+    <div class="relative flex-1 px-8 flex flex-col items-center justify-center gap-6 text-center">
+      <p class="text-[56px]">🎉</p>
+      <div class="flex flex-col gap-2.5">
+        <p class="text-[13px] font-bold tracking-[0.24em] text-yolk">COMPLETE</p>
+        <h1 class="text-3xl font-black leading-snug text-paper-50">完全制覇</h1>
+        <p class="text-[15px] leading-loose text-ink-200 text-pretty">「30分でできる和のおかず」<br>あなたの料理の旅が完了しました</p>
+      </div>
+
+      <div class="w-full rounded-2xl border border-yolk/45 bg-paper-50/5 p-4.5 flex flex-col gap-3.5">
+        <div class="grid grid-cols-10 gap-1">
+          <span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span>
+          <span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span>
+          <span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span><span class="aspect-square w-full rounded-[3px] bg-yolk"></span>
+        </div>
+        <div class="flex items-baseline justify-between border-t border-dashed border-yolk/40 pt-3">
+          <p class="flex items-baseline gap-1"><span class="text-3xl font-black leading-none text-yolk">60</span><span class="text-sm font-bold text-ink-200">/ 60 品</span></p>
+          <p class="text-xs text-ink-300">2024年11月 〜 2026年8月</p>
+        </div>
+      </div>
+
+      <dl class="flex gap-6 text-xs text-ink-200">
+        <div class="flex flex-col gap-0.5"><dd class="text-xl font-black text-paper-50">★4.3</dd><dt>平均評価</dt></div>
+        <div class="flex flex-col gap-0.5"><dd class="text-xl font-black text-paper-50">21ヶ月</dd><dt>旅の長さ</dt></div>
+        <div class="flex flex-col gap-0.5"><dd class="text-xl font-black text-paper-50">86</dd><dt>皿</dt></div>
+      </dl>
+    </div>
+
+    <div class="relative shrink-0 px-6 pb-8 flex flex-col gap-2.5">
+      <a href="#" class="h-14 rounded-full bg-yolk text-[17px] font-bold text-yolk-900 flex items-center justify-center">旅の記録を見る</a>
+      <a href="#" class="h-11 text-[15px] text-ink-300 flex items-center justify-center">閉じる</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ログイン ================= -->
+<section class="flex flex-col gap-3">
+  <h2 class="text-[15px] font-bold text-ink-900">ログイン</h2>
+  <div class="phone overflow-hidden rounded-[42px] border border-[#E0D9CA] bg-paper-50 shadow-2xl flex flex-col">
+    <div class="h-11 shrink-0 bg-ink-800 px-6 flex items-center justify-between text-[13px] font-bold text-paper-50"><span>9:41</span><span class="tracking-widest">▮▮▮ ▲ ▮</span></div>
+    <div class="h-[150px] shrink-0 bg-ink-800 flex flex-col items-center justify-center gap-2">
+      <p class="text-4xl">🍳</p>
+      <p class="text-xl font-black tracking-wide text-paper-50">レシピジャーニー</p>
+      <p class="text-xs text-ink-300">レシピ本で旅をする</p>
+    </div>
+
+    <form class="flex-1 px-6 pt-8 flex flex-col gap-4">
+      <p class="rounded-xl border border-tomato-200 bg-tomato-50 px-3.5 py-3 text-[13px] leading-relaxed text-tomato-900">メールアドレスまたはパスワードが違います</p>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">メールアドレス</label>
+        <input type="email" value="you@example.com" autocomplete="email"
+               class="h-[52px] rounded-xl border border-paper-400 bg-paper-100 px-3.5 text-base text-ink-900 outline-none">
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold tracking-wide text-ink-400">パスワード</label>
+        <input type="password" value="password" autocomplete="current-password"
+               class="h-[52px] rounded-xl border-2 border-tomato bg-paper-100 px-3.5 text-lg tracking-[0.2em] text-ink-900 caret-tomato outline-none">
+      </div>
+
+      <button class="mt-1.5 h-[58px] rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px">ログイン</button>
+      <a href="#" class="text-center text-[13px] text-ink-400">アカウントを作る</a>
+    </form>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

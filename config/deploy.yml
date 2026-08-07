@@ -36,9 +36,16 @@ registry:
 env:
   secret:
     - SECRET_KEY_BASE
+    - R2_ACCESS_KEY_ID
+    - R2_SECRET_ACCESS_KEY
   clear:
     SOLID_QUEUE_IN_PUMA: true
     RAILS_LOG_LEVEL: info
+    # 写真は R2 に置く。DB だけがボリュームに残る。
+    R2_ENDPOINT: https://4d4a16e900b729cbb0b6d0a142a0bacf.r2.cloudflarestorage.com
+    R2_BUCKET: recipe-journey
+    # R2 バケットに当てたカスタムドメイン。配信はここから行われる。
+    R2_PUBLIC_HOST: https://recipe-img.takakusagi.dev
 
 # SQLite の DB と ActiveStorage の画像がどちらも storage/ に入る
 volumes:

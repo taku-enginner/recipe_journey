@@ -1,6 +1,6 @@
-<%= form_with model: [ recipe_book, recipe, cooking_record ], class: "space-y-6" do |form| %>
+<%= form_with model: [ recipe_book, recipe, cooking_record ], class: "flex flex-col gap-3.5" do |form| %>
   <% if cooking_record.errors.any? %>
-    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
       <ul class="list-inside list-disc">
         <% cooking_record.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -9,28 +9,15 @@
     </div>
   <% end %>
 
-  <div>
-    <%= required_label form, :cooked_at, "作った日" %>
-    <%= form.date_field :cooked_at, required: true, max: Date.current,
-          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
-  </div>
-
-  <div>
-    <%= required_label form, :rating, "評価（★の数）" %>
-    <div class="mt-1 flex gap-2">
-      <% CookingRecord::RATINGS.each do |n| %>
-        <label class="flex-1">
-          <%= form.radio_button :rating, n, required: true, class: "peer sr-only" %>
-          <span class="block cursor-pointer rounded-lg border border-stone-300 bg-white py-2 text-center text-sm peer-checked:border-stone-800 peer-checked:bg-stone-800 peer-checked:text-white">
-            <%= n %>
-          </span>
-        </label>
-      <% end %>
-    </div>
-  </div>
-
+  <%= render "cooking_records/date_field", form: form %>
+  <%= render "cooking_records/rating_field", form: form %>
   <%= render "cooking_records/optional_fields", form: form, cooking_record: cooking_record %>
 
-  <%= form.submit cooking_record.persisted? ? "更新する" : "記録する",
-        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+  <%# 記録すると進捗がどう動くかを先に見せる。入力は増やさない %>
+  <% unless cooking_record.persisted? %>
+    <%= render "recipe_books/next_progress", recipe_book: recipe_book, recipe: recipe %>
+  <% end %>
+
+  <%= form.submit cooking_record.persisted? ? "更新する" : "この内容で記録する",
+        class: "mt-1 h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 <% end %>

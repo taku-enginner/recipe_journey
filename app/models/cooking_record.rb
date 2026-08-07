@@ -3,7 +3,11 @@ class CookingRecord < ApplicationRecord
 
   belongs_to :recipe
 
-  has_one_attached :image
+  # 原寸のまま配信すると数MBの写真が一覧にも流れるので、用途別に縮小しておく
+  has_one_attached :image do |attachable|
+    attachable.variant :thumb, resize_to_fill: [ 200, 200 ], format: :webp, saver: { quality: 75 }
+    attachable.variant :display, resize_to_limit: [ 1000, 1000 ], format: :webp, saver: { quality: 80 }
+  end
 
   # 未登録の料理をその場で登録しながら記録するときにフォームから受け取る
   attr_accessor :recipe_name, :recipe_book_id

@@ -47,8 +47,8 @@ RSpec.describe "QuickRecords", type: :request do
 
         get new_record_path, params: { q: "パスタ" }
 
-        expect(response.body).to include("2回")
-        expect(response.body).to include("未")
+        expect(response.body).to include("2回作った")
+        expect(response.body).to include("まだ作っていない")
       end
 
       it "一致しない時は新規登録に誘導する" do

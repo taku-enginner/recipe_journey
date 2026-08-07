@@ -1,18 +1,29 @@
-<ul class="mt-2 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+<ul class="flex flex-col gap-2">
   <% recipes.each do |recipe| %>
     <li>
       <%= link_to new_recipe_book_recipe_cooking_record_path(recipe.recipe_book, recipe),
             data: { turbo_frame: "_top" },
-            class: "flex items-center justify-between px-4 py-3" do %>
-        <span class="min-w-0 truncate">
-          <%= recipe.name %>
-          <% if book.nil? %>
-            <span class="ml-1 text-xs text-stone-400"><%= recipe.recipe_book.title %></span>
+            class: "flex items-center gap-3 rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)]" do %>
+        <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-paper-200 text-2xl">
+          <% if recipe.cooking_records.any? && (latest = recipe.cooking_records.max_by(&:cooked_at))&.image&.attached? %>
+            <%= image_tag latest.image.variant(:thumb), class: "h-full w-full object-cover" %>
+          <% else %>
+            <%= dish_emoji(recipe.name) %>
           <% end %>
         </span>
-        <span class="ml-2 shrink-0 text-xs text-stone-500">
-          <%= recipe.cooked? ? "#{recipe.cooked_count}回" : "未" %>
+
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-base font-bold text-ink-900"><%= recipe.name %></span>
+          <span class="block text-xs text-ink-400">
+            <% if recipe.cooked? %>
+              <%= recipe.cooked_count %>回作った ・ 平均 ★<%= recipe.average_rating %>
+            <% else %>
+              まだ作っていない
+            <% end %>
+          </span>
         </span>
+
+        <span class="shrink-0 text-lg text-paper-500">›</span>
       <% end %>
     </li>
   <% end %>

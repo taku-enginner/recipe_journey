@@ -1,12 +1,25 @@
-<div class="border-t border-stone-200 pt-5">
-  <div>
-    <%= optional_label form, :image, "写真" %>
-    <%= render "shared/image_field", form: form, attribute: :image, attached: cooking_record.image %>
+<%# 写真と感想を横並びにして、任意項目を1ブロックに収める %>
+<div class="flex items-stretch gap-2.5">
+  <div class="flex w-[100px] shrink-0 flex-col gap-1.5">
+    <%= form.label :image, class: "text-xs text-ink-300" do %>
+      写真 <span class="text-[11px]">任意</span>
+    <% end %>
+    <label class="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-paper-500 bg-[#F7F0DE]">
+      <% if cooking_record.image.attached? %>
+        <%= image_tag cooking_record.image.variant(:thumb), class: "h-full w-full rounded-[10px] object-cover" %>
+      <% else %>
+        <span class="text-2xl">📷</span>
+        <span class="text-[11px] text-ink-400">撮る</span>
+      <% end %>
+      <%= form.file_field :image, accept: "image/*", class: "sr-only" %>
+    </label>
   </div>
 
-  <div class="mt-4">
-    <%= optional_label form, :comment, "感想" %>
+  <div class="flex flex-1 flex-col gap-1.5">
+    <%= form.label :comment, class: "text-xs text-ink-300" do %>
+      感想 <span class="text-[11px]">任意</span>
+    <% end %>
     <%= form.text_area :comment, rows: 3,
-          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+          class: "flex-1 resize-none rounded-xl border border-paper-400 bg-paper-100 px-3.5 py-2.5 text-sm leading-relaxed text-ink-900 outline-none" %>
   </div>
 </div>
