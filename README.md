@@ -22,6 +22,32 @@ Rails credentials は使わない。本番の `SECRET_KEY_BASE` は環境変数�
 
 ## セットアップ
 
+開発環境は2通りある。**devcontainer なら Ruby も libvips もブラウザも要らない。**
+ホストで直接動かす場合は mise の Ruby 4.0.6 が必要。
+
+### devcontainer
+
+VS Code で開いて「Reopen in Container」。または CLI で:
+
+```
+devcontainer up --workspace-folder .
+```
+
+作成時に `bin/setup --skip-server` が走って gem とDBが揃う。中でやることは同じ:
+
+```
+bin/dev                 # 起動方法は「手動で触る」を見る
+bundle exec rspec       # 実ブラウザテストも含めて全部通る
+```
+
+`js: true` の system spec は compose の `chrome` サービス（`chromedp/headless-shell`）に
+CDP で繋ぐので、追加の手当ては要らない。gem は名前付きボリュームに入るのでコンテナを
+作り直しても消えない。
+
+**Kamal のデプロイはホスト側でやる。** コンテナに docker ソケットも SSH 鍵も渡していない。
+
+### ホストで直接
+
 ```
 bundle install
 bin/rails db:prepare
@@ -31,11 +57,31 @@ bin/rails db:prepare
 
 ## ローカルでの確認
 
-### 開発サーバ
+### 手動で触る
+
+ホストで動かす場合:
 
 ```
 bin/dev
 ```
+
+→ **http://localhost:3000**
+
+devcontainer の場合。VS Code のターミナルなら同じく `bin/dev` で、3000 番は自動で
+転送される（ポートのビューに出る）。CLI や素の compose なら:
+
+```
+docker compose -f .devcontainer/compose.yaml exec rails-app bin/dev
+```
+
+→ **http://localhost:3100**（コンテナの 3000 を publish している。
+このマシンは 3000 が別アプリで埋まっているため既定を 3100 にしてある。
+変えるなら `DEV_PORT=3200 docker compose -f .devcontainer/compose.yaml up -d`）
+
+ログインは `dev@example.com` / `password`（`db:prepare` の seed で作られる）。
+
+`bin/dev` は **TTY のあるターミナルで動かす**。`docker compose exec -T`（TTY なし）だと
+tailwind の watch が即終了して、foreman がまとめて落としてしまう。
 
 ### テスト
 
@@ -43,8 +89,34 @@ bin/dev
 bundle exec rspec
 ```
 
-system spec は `rack_test` で動かしている（詳細は `spec/support/capybara.rb`）。
-実ブラウザで確認したい場合は同ファイルの `driven_by` を差し替える。
+system spec は既定で `rack_test`。JavaScript の挙動を見る `js: true` のものだけ実ブラウザで動く。
+
+### 実ブラウザテスト
+
+ブラウザはコンテナで動かす。macOS で直接起動すると Chromium が Mach ポートを
+登録できず ProcessSingleton の生成に失敗するため（後述）。
+
+devcontainer の中なら compose の `chrome` サービスがいるので何も要らない。
+ホストで開発するときだけ立てる:
+
+```
+bin/test-browser up      # CDP を 9222 で公開して待ち受ける
+bundle exec rspec spec/system/javascript_behavior_spec.rb
+bin/test-browser down
+```
+
+コンテナが動いていなければローカルの Chrome を起動しにいくので、`up` を忘れても
+落ちるだけで壊れない。ブラウザの中からホストの Puma に届く必要があるので、
+コンテナ利用時だけ Puma を `0.0.0.0:3999` で待ち受け、`host.docker.internal` 経由で見せている。
+
+`HEADED=1` を付けるとローカル Chrome を画面付きで起動する（コンテナ未起動時のみ）。
+
+見た目を確認するときは CSS を先にビルドする。`bin/dev` が動いていれば自動だが、
+テストだけ流す場合は古い CSS のまま描画されて別物になる。
+
+```
+bin/rails tailwindcss:build
+```
 
 ### 画面を手早く確認する
 
@@ -105,6 +177,23 @@ macOS + mise + colima の構成で踏んだもの。
 - **colima のソケットが自動で見つからない場合**、
   `export DOCKER_HOST="unix://$HOME/.config/colima/default/docker.sock"`
 - **`docker build --progress` は使えない**（この Docker のバージョンでは未対応）
+- **GHCR への push が 403 になったら `kamal registry login`。** ビルドと push は
+  リモートビルダー（debian の buildkit）から出るので、そちら側のログインが切れると
+  private パッケージへの blob HEAD が 403 になる。Mac から手で push できてしまうので
+  トークンの問題と紛らわしい。`kamal build push` だけで再現・確認できる
+- **Chromium が macOS で起動しないことがある。** サンドボックス下だと
+  `Failed to create socket directory` → ProcessSingleton の生成に失敗して自ら abort する。
+  Mach サービス名の登録（`bootstrap_check_in`）と Unix ソケットの作成が塞がれているのが原因で、
+  フラグでは回避できない。`bin/test-browser up` でコンテナのブラウザを使う
+- **`driven_by` は `Capybara.register_driver` を上書きする。** Rails が `:cuprite` を
+  自前で登録し直すので、ウィンドウサイズなどは `driven_by` の引数で渡さないと
+  既定の 1400x1400 になる（`spec/support/capybara.rb`）
+- **Chrome の DevTools は Host ヘッダが IP か localhost でないと弾く。** DNS リバインディング
+  対策なので、compose のサービス名（`http://chrome:9222`）はそのままでは繋がらない。
+  `spec/support/capybara.rb` の `TestBrowser.cdp_url` で IPv4 に解決してから渡している
+- **devcontainer のイメージの Ruby は mise 管理**（`~/.local/share/mise/shims`）。
+  Debian の `/etc/profile` が PATH を上書きするので、`ENV PATH` だけでなく
+  `/etc/profile.d` にも shims を入れている
 
 ## デプロイ
 
