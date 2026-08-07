@@ -16,8 +16,8 @@ RSpec.describe "料理の旅", type: :system do
     click_on "旅を始める"
 
     expect(page).to have_content("至高のパスタ")
-    expect(page).to have_content("0 / 4 品")
-    expect(page).to have_content("達成率 0%")
+    expect(page).to have_content("0 / 4")
+    expect(page).to have_content("あと 4 品")
 
     fill_in "レシピ名", with: "カルボナーラ"
     click_on "追加"
@@ -28,7 +28,7 @@ RSpec.describe "料理の旅", type: :system do
     click_on "追加"
     expect(page).to have_content("ペペロンチーノ")
 
-    expect(page).to have_content("0 / 4 品")
+    expect(page).to have_content("0 / 4")
 
     click_on "カルボナーラ"
     expect(page).to have_content("まだ作っていません")
@@ -42,9 +42,9 @@ RSpec.describe "料理の旅", type: :system do
     expect(page).to have_content("1 回作った")
     expect(page).to have_content("少し塩味が強かった")
 
-    click_on "← 至高のパスタ"
-    expect(page).to have_content("1 / 4 品")
-    expect(page).to have_content("達成率 25%")
+    click_on "至高のパスタ"
+    expect(page).to have_content("1 / 4")
+    expect(page).to have_content("あと 3 品")
     expect(page).to have_content("作った")
 
     click_on "ホーム"

@@ -1,20 +1,20 @@
 <% content_for :title, "パスワードの再設定" %>
 
-<div class="text-sm text-stone-500">
-  <%= link_to "← ログイン", new_session_path %>
-</div>
+<% content_for :header do %>
+  <div class="flex items-center gap-3">
+    <%= link_to "‹", new_session_path, class: "text-lg text-ink-200" %>
+    <h1 class="text-[17px] font-bold text-paper-50">パスワードの再設定</h1>
+  </div>
+<% end %>
 
-<h1 class="mt-4 text-xl font-bold">パスワードの再設定</h1>
-<p class="mt-1 text-sm text-stone-500">登録したメールアドレスに再設定用のリンクを送ります。</p>
+<p class="text-sm text-ink-400">登録したメールアドレスに再設定用のリンクを送ります。</p>
 
-<%= form_with url: passwords_path, class: "mt-6 space-y-5" do |form| %>
-  <div>
-    <%= form.label :email_address, "メールアドレス", class: "block text-sm font-medium text-stone-700" %>
+<%= form_with url: passwords_path, class: "mt-6 flex flex-col gap-4" do |form| %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :email_address, "メールアドレス", class: "text-xs font-bold tracking-wide text-ink-400" %>
     <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
-          value: params[:email_address],
-          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+          value: params[:email_address], class: field_class %>
   </div>
 
-  <%= form.submit "再設定メールを送る",
-        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+  <%= form.submit "再設定メールを送る", class: "mt-1.5 #{submit_class}" %>
 <% end %>

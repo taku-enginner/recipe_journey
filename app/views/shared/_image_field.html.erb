@@ -1,12 +1,12 @@
 <%# file: 修飾子で input の ::file-selector-button をボタンらしく描く %>
 <%= form.file_field attribute, accept: "image/*",
-      class: "mt-1 block w-full text-sm text-stone-500 " \
-             "file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 " \
-             "file:bg-stone-800 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white" %>
+      class: "block w-full text-sm text-ink-400 " \
+             "file:mr-3 file:cursor-pointer file:rounded-full file:border-0 " \
+             "file:bg-ink-800 file:px-4 file:py-2 file:text-sm file:font-bold file:text-paper-50" %>
 
 <% if attached.attached? %>
   <div class="mt-2 flex items-center gap-3">
-    <%= image_tag attached.variant(:thumb), class: "h-20 w-20 rounded object-cover" %>
-    <span class="text-xs text-stone-500">選び直すと差し替わります</span>
+    <%= image_tag attached.variant(:thumb), class: "h-20 w-20 rounded-xl object-cover" %>
+    <span class="text-xs text-ink-400">選び直すと差し替わります</span>
   </div>
 <% end %>

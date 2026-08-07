@@ -1,87 +1,145 @@
 <% content_for :title, @recipe_book.title %>
+<% cooked = @recipe_book.cooked_recipes_count %>
 
-<div class="text-sm text-stone-500">
-  <%= link_to "← レシピ本", recipe_books_path %>
-</div>
+<% content_for :header do %>
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center gap-3">
+      <%= link_to "‹", recipe_books_path, class: "text-lg text-ink-200" %>
+      <%= link_to "レシピ本", recipe_books_path, class: "text-[13px] text-ink-300" %>
+    </div>
 
-<div class="mt-4 flex gap-4">
-  <div class="h-32 w-24 shrink-0 overflow-hidden rounded bg-stone-100">
-    <% if @recipe_book.cover_image.attached? %>
-      <%= image_tag @recipe_book.cover_image.variant(:display), class: "h-full w-full object-cover" %>
-    <% end %>
-  </div>
-
-  <div class="min-w-0 flex-1">
-    <h1 class="text-xl font-bold"><%= @recipe_book.title %></h1>
-    <% if @recipe_book.author.present? %>
-      <p class="mt-1 text-sm text-stone-500"><%= @recipe_book.author %></p>
-    <% end %>
-
-    <p class="mt-3 text-sm text-stone-600">
-      <% if @recipe_book.progress_available? %>
-        全 <%= @recipe_book.total_recipes_count %> 品
+    <div class="flex gap-3.5">
+      <% if @recipe_book.cover_image.attached? %>
+        <%= image_tag @recipe_book.cover_image.variant(:display),
+              class: "h-[92px] w-[66px] shrink-0 rounded object-cover" %>
       <% else %>
-        全レシピ数は未入力
+        <% emoji, _tile_class = book_tile(@recipe_book) %>
+        <span class="grid h-[92px] w-[66px] shrink-0 place-items-center rounded bg-olive-100 text-3xl">
+          <%= emoji %>
+        </span>
       <% end %>
-    </p>
-  </div>
-</div>
 
-<%= render "recipe_books/progress", recipe_book: @recipe_book %>
-
-<section class="mt-8">
-  <% if @cooked_recipes.any? %>
-    <h2 class="text-sm font-medium text-stone-700">作った</h2>
-    <ul class="mt-2 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
-      <% @cooked_recipes.each do |recipe| %>
-        <li>
-          <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
-                class: "flex items-center justify-between px-4 py-3" do %>
-            <span class="min-w-0 truncate">
-              ☑ <%= recipe.name %>
-              <% if @favorited_recipe_ids.include?(recipe.id) %><span class="text-amber-500">★</span><% end %>
-            </span>
-            <span class="ml-2 shrink-0 text-xs text-stone-500"><%= recipe.cooked_count %>回</span>
+      <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+        <div>
+          <h1 class="text-lg leading-snug font-black text-paper-50"><%= @recipe_book.title %></h1>
+          <% if @recipe_book.author.present? %>
+            <p class="mt-1 text-xs text-ink-300"><%= @recipe_book.author %></p>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+        </div>
+
+        <% if @recipe_book.progress_available? %>
+          <div class="mt-auto flex items-baseline justify-between">
+            <p class="flex items-baseline gap-0.5 text-yolk">
+              <span class="text-3xl leading-[0.9] font-black"><%= @recipe_book.achievement_rate %></span>
+              <span class="text-[13px] font-black">%</span>
+            </p>
+            <p class="text-xs text-ink-200">
+              <%= cooked %> / <%= @recipe_book.total_recipes_count %>
+              <% if @recipe_book.completed? %>
+                ・ 制覇
+              <% else %>
+                ・ あと <%= @recipe_book.remaining_count %> 品
+              <% end %>
+            </p>
+          </div>
+          <div class="h-2 overflow-hidden rounded bg-paper-50/20">
+            <div class="h-full bg-yolk" style="width: <%= [ @recipe_book.achievement_rate, 100 ].min %>%"></div>
+          </div>
+        <% else %>
+          <div class="mt-auto flex items-baseline justify-between">
+            <p class="text-[15px] font-bold text-paper-50"><%= cooked %> 品作った</p>
+            <%= link_to "＋ 全レシピ数を入力", edit_recipe_book_path(@recipe_book),
+                  class: "text-xs font-bold text-yolk" %>
+          </div>
+          <div class="h-2 rounded border border-dashed border-paper-50/30"></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div class="flex flex-col gap-3.5">
+  <% if @recipe_book.completed? %>
+    <%= link_to recipe_book_completion_path(@recipe_book),
+          class: "flex items-center justify-between rounded-2xl bg-yolk px-4 py-3.5" do %>
+      <span class="flex flex-col gap-0.5">
+        <span class="text-[15px] font-black text-yolk-900">🎉 完全制覇</span>
+        <span class="text-xs text-[#7A5A16]">あなたの料理の旅が完了しました</span>
+      </span>
+      <span class="text-lg text-yolk-900">›</span>
+    <% end %>
+  <% end %>
+
+  <%= form_with model: [ @recipe_book, @recipe ],
+        class: "flex h-[46px] items-center gap-2.5 rounded-xl border border-dashed border-paper-500 bg-paper-100 px-3.5" do |form| %>
+    <span class="text-[15px] font-black text-tomato">＋</span>
+    <%= form.label :name, "レシピ名", class: "sr-only" %>
+    <%= form.text_field :name, required: true, placeholder: "レシピ名を入力して追加",
+          class: "w-full bg-transparent text-sm text-ink-900 placeholder:text-ink-300 outline-none" %>
+    <%= form.submit "追加", class: "shrink-0 text-sm font-bold text-tomato" %>
+  <% end %>
+
+  <% if @cooked_recipes.any? %>
+    <section class="flex flex-col gap-2">
+      <h2 class="flex items-baseline gap-2">
+        <span class="text-[13px] font-bold text-ink-900">作った</span>
+        <span class="text-xs text-ink-400"><%= @cooked_recipes.size %>品</span>
+      </h2>
+      <ul class="flex flex-col gap-1.5">
+        <% @cooked_recipes.each do |recipe| %>
+          <li>
+            <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
+                  class: "flex items-center gap-2.5 rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2.5" do %>
+              <span class="text-sm text-tomato">☑</span>
+              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">
+                <%= recipe.name %>
+                <% if @favorited_recipe_ids.include?(recipe.id) %>
+                  <span class="text-yolk">★</span>
+                <% end %>
+              </span>
+              <span class="shrink-0 text-xs text-yolk">★<%= recipe.cooked_count %>回</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
   <% end %>
 
   <% if @not_cooked_recipes.any? %>
-    <h2 class="<%= @cooked_recipes.any? ? "mt-6" : "" %> text-sm font-medium text-stone-700">気になっている</h2>
-    <ul class="mt-2 divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
-      <% @not_cooked_recipes.each do |recipe| %>
-        <li>
-          <%= link_to recipe_book_recipe_path(@recipe_book, recipe), class: "block px-4 py-3" do %>
-            <span class="text-stone-600">
-              ☐ <%= recipe.name %>
-              <% if @favorited_recipe_ids.include?(recipe.id) %><span class="text-amber-500">★</span><% end %>
-            </span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
+    <section class="flex flex-col gap-2">
+      <h2 class="flex items-baseline gap-2">
+        <span class="text-[13px] font-bold text-ink-900">気になっている</span>
+        <span class="text-xs text-ink-400"><%= @not_cooked_recipes.size %>品</span>
+      </h2>
+      <ul class="flex flex-col gap-1.5">
+        <% @not_cooked_recipes.each do |recipe| %>
+          <li>
+            <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
+                  class: "flex items-center gap-2.5 rounded-[10px] border border-paper-300 px-3.5 py-2.5" do %>
+              <span class="text-sm text-paper-500">☐</span>
+              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-700">
+                <%= recipe.name %>
+                <% if @favorited_recipe_ids.include?(recipe.id) %>
+                  <span class="text-yolk">★</span>
+                <% end %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
   <% end %>
 
   <% if @cooked_recipes.none? && @not_cooked_recipes.none? %>
-    <p class="text-sm text-stone-500">
+    <p class="rounded-2xl border-2 border-dashed border-paper-500 p-6 text-center text-sm text-ink-400">
       まだレシピがありません。本をめくって、気になった料理を足していこう。
     </p>
   <% end %>
 
-  <%= form_with model: [ @recipe_book, @recipe ], class: "mt-4 flex gap-2" do |form| %>
-    <%= form.label :name, "レシピ名", class: "sr-only" %>
-    <%= form.text_field :name, required: true,
-          class: "flex-1 rounded-lg border border-stone-300 px-3 py-2" %>
-    <%= form.submit "追加",
-          class: "rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white" %>
-  <% end %>
-</section>
-
-<div class="mt-10 flex gap-4 border-t border-stone-200 pt-4 text-sm">
-  <%= link_to "本の情報を編集", edit_recipe_book_path(@recipe_book), class: "text-stone-600" %>
-  <%= button_to "本を削除", @recipe_book, method: :delete,
-        class: "text-red-600",
-        form: { data: { turbo_confirm: "「#{@recipe_book.title}」を削除します。レシピと作成記録もすべて消えます。よろしいですか？" } } %>
+  <div class="mt-6 flex gap-4 border-t border-dashed border-paper-300 pt-4 text-xs">
+    <%= link_to "本の情報を編集", edit_recipe_book_path(@recipe_book), class: "text-ink-400 underline" %>
+    <%= button_to "本を削除", @recipe_book, method: :delete,
+          class: "text-tomato underline",
+          form: { data: { turbo_confirm: "「#{@recipe_book.title}」を削除します。レシピと作成記録もすべて消えます。よろしいですか？" } } %>
+  </div>
 </div>

@@ -1,11 +1,10 @@
 <% content_for :title, "#{@recipe_book.title} を編集" %>
 
-<div class="text-sm text-stone-500">
-  <%= link_to "← #{@recipe_book.title}", @recipe_book %>
-</div>
+<% content_for :header do %>
+  <div class="flex items-center gap-3">
+    <%= link_to "‹", @recipe_book, class: "text-lg text-ink-200" %>
+    <h1 class="text-[17px] font-bold text-paper-50">レシピ本を編集</h1>
+  </div>
+<% end %>
 
-<h1 class="mt-4 text-xl font-bold">レシピ本を編集</h1>
-
-<div class="mt-6">
-  <%= render "form", recipe_book: @recipe_book %>
-</div>
+<%= render "form", recipe_book: @recipe_book %>

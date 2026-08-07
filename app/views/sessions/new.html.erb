@@ -1,28 +1,30 @@
 <% content_for :title, "ログイン" %>
 
-<div class="pt-10 text-center">
-  <h1 class="text-2xl font-bold">レシピジャーニー</h1>
-  <p class="mt-1 text-sm text-stone-500">レシピ本で旅をする。</p>
-</div>
+<% content_for :header do %>
+  <div class="flex flex-col items-center justify-center gap-2 py-8">
+    <p class="text-4xl">🍳</p>
+    <p class="text-xl font-black tracking-wide text-paper-50">レシピジャーニー</p>
+    <p class="text-xs text-ink-300">レシピ本で旅をする</p>
+  </div>
+<% end %>
 
-<%= form_with url: session_url, class: "mt-10 space-y-5" do |form| %>
-  <div>
-    <%= form.label :email_address, "メールアドレス", class: "block text-sm font-medium text-stone-700" %>
+<%= form_with url: session_url, class: "flex flex-col gap-4 px-1 pt-4" do |form| %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :email_address, "メールアドレス", class: "text-xs font-bold tracking-wide text-ink-400" %>
     <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
           value: params[:email_address],
-          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+          class: "h-[52px] rounded-xl border border-paper-400 bg-paper-100 px-3.5 text-base text-ink-900 outline-none" %>
   </div>
 
-  <div>
-    <%= form.label :password, "パスワード", class: "block text-sm font-medium text-stone-700" %>
+  <div class="flex flex-col gap-1.5">
+    <%= form.label :password, "パスワード", class: "text-xs font-bold tracking-wide text-ink-400" %>
     <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
-          class: "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2" %>
+          class: "h-[52px] rounded-xl border border-paper-400 bg-paper-100 px-3.5 text-lg tracking-[0.2em] text-ink-900 caret-tomato outline-none" %>
   </div>
 
   <%= form.submit "ログイン",
-        class: "w-full rounded-lg bg-stone-800 px-4 py-3 font-medium text-white" %>
+        class: "mt-1.5 h-[58px] rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 
-  <p class="pt-2 text-center text-sm">
-    <%= link_to "パスワードを忘れた場合", new_password_path, class: "text-stone-500 underline" %>
-  </p>
+  <%= link_to "パスワードを忘れた場合", new_password_path,
+        class: "text-center text-[13px] text-ink-400" %>
 <% end %>

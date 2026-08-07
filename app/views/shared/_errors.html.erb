@@ -1,0 +1,9 @@
+<% if record.errors.any? %>
+  <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
+    <ul class="list-inside list-disc">
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

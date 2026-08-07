@@ -88,16 +88,17 @@ RSpec.describe "CookingRecords", type: :request do
         get recipe_book_recipe_path(book, recipe)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("2 回作った")
+        expect(response.body).to include("回作った")
         expect(response.body).to include("少し塩味が強かった")
+        expect(recipe.reload.cooked_count).to eq(2)
       end
 
-      it "感想も写真もない記録はその旨が出る" do
-        create(:cooking_record, recipe: recipe)
+      it "感想も写真もない記録も日付だけで並ぶ" do
+        record = create(:cooking_record, recipe: recipe)
 
         get recipe_book_recipe_path(book, recipe)
 
-        expect(response.body).to include("（写真・コメントなし）")
+        expect(response.body).to include(I18n.l(record.cooked_at, format: :long))
       end
     end
 
@@ -113,7 +114,7 @@ RSpec.describe "CookingRecords", type: :request do
         expect(response.body).to include("気になっている")
         expect(response.body).to include("ボロネーゼ")
         expect(response.body).to include("ペペロンチーノ")
-        expect(response.body).to include("達成率")
+        expect(response.body).to include("あと")
       end
 
       it "全レシピ数が未入力の本では達成率を出さない" do
@@ -124,7 +125,8 @@ RSpec.describe "CookingRecords", type: :request do
         get recipe_book_path(no_total)
 
         expect(response.body).to include("1 品作った")
-        expect(response.body).not_to match(/達成率\s*\d+%/)
+        expect(response.body).to include("全レシピ数を入力")
+        expect(response.body).not_to include("あと")
       end
     end
 
