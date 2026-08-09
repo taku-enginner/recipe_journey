@@ -18,7 +18,7 @@ public/manifest.json
 <meta name="theme-color" content="#3A3A2A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="レシピ旅">
+<meta name="apple-mobile-web-app-title" content="レシピジャーニー">
 ```
 
 iOS は角丸を自動でかけるので、PNG は角丸なしの正方形です。
