@@ -52,6 +52,15 @@
       </main>
     </div>
 
+    <%# フロー画面はここに差し込まれ、背後のページはそのまま残る。
+        シート自身を描いた画面では二重になるので置かない。
+        Turbo は差し替えのときフレームの中身だけを入れ替えて属性はここのものを
+        使い続けるので、target はこちらにも要る（無いと ✕ がフレーム内で完結し、
+        URL が /record のまま残る） %>
+    <% unless content_for?(:sheet_present) %>
+      <%= turbo_frame_tag "sheet", target: "_top" %>
+    <% end %>
+
     <% if Current.user %>
       <nav class="fixed inset-x-0 bottom-0 border-t border-paper-300 bg-paper-100 pb-[env(safe-area-inset-bottom)]">
         <div class="relative mx-auto flex h-[88px] max-w-md items-start justify-between px-8 pt-3">
@@ -66,6 +75,7 @@
           <% end %>
 
           <%= link_to "＋", new_record_path,
+                data: { turbo_frame: "sheet", turbo_action: "advance" },
                 class: "absolute left-1/2 -top-6 grid size-[62px] -translate-x-1/2 place-items-center rounded-[20px] border-4 border-paper-50 bg-ink-800 text-3xl font-bold text-yolk",
                 aria: { label: "作った記録をつける" } %>
         </div>

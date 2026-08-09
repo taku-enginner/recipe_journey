@@ -13,6 +13,7 @@
 <%# 最重要導線。ヘッダー帯に半分かぶせる。
     ただしフラッシュが出ているときに被せるとメッセージを覆うので、そのときは落とす %>
 <%= link_to "＋ 作った記録をつける", new_record_path,
+      data: { turbo_frame: "sheet", turbo_action: "advance" },
       class: "#{"-mt-10" unless flash_message?} mb-4 flex h-[62px] items-center justify-center gap-2 rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 
 <% if @books_count.positive? %>

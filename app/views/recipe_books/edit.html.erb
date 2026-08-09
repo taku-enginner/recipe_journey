@@ -1,6 +1,6 @@
 <% content_for :title, "#{@recipe_book.title} を編集" %>
 
 <%= render layout: "shared/sheet",
-      locals: { title: "レシピ本を編集", close_path: recipe_book_path(@recipe_book) } do %>
+      locals: { title: "レシピ本を編集", close_path: root_path } do %>
   <%= render "form", recipe_book: @recipe_book %>
 <% end %>

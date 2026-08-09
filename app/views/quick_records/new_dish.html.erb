@@ -12,7 +12,9 @@
           class: "mt-4 inline-block rounded-full bg-tomato px-5 py-2.5 text-sm font-bold text-white" %>
   </div>
 <% else %>
-  <%= form_with model: @cooking_record, url: records_path, class: "flex flex-col gap-3.5" do |form| %>
+  <%= form_with model: @cooking_record, url: records_path,
+        data: { turbo_frame: "_top" },
+        class: "flex flex-col gap-3.5" do |form| %>
     <% if @cooking_record.errors.any? %>
       <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
         <ul class="list-inside list-disc">

@@ -44,6 +44,7 @@
 
 <div class="flex flex-col gap-3.5">
   <%= link_to "＋ 作った記録を追加", new_recipe_book_recipe_cooking_record_path(@recipe_book, @recipe),
+        data: { turbo_frame: "sheet", turbo_action: "advance" },
         class: "flex h-[52px] items-center justify-center rounded-full bg-tomato text-base font-bold text-white shadow-[0_6px_16px_rgba(193,70,47,0.28)]" %>
 
   <% if @cooking_records.any? %>
@@ -70,6 +71,7 @@
               <span class="flex items-center gap-1">
                 <span class="text-xs"><%= render "shared/stars", rating: record.rating %></span>
                 <%= link_to "✎", edit_recipe_book_recipe_cooking_record_path(@recipe_book, @recipe, record),
+                      data: { turbo_frame: "sheet", turbo_action: "advance" },
                       class: "-my-2 -mr-2 grid size-11 place-items-center text-base text-paper-500",
                       aria: { label: "この記録を編集" } %>
               </span>

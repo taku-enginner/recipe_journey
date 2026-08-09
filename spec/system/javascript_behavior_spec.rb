@@ -51,6 +51,22 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
     end
   end
 
+  describe "フロー画面のシート" do
+    it "背後のホームを残したまま開き、✕ で閉じるとホームに戻る" do
+      click_on "＋ 作った記録をつける"
+
+      # シートが開いても、背後のホームはそのまま残っている
+      expect(page).to have_content("どの料理を作った？")
+      expect(page).to have_content("今月")
+      expect(page).to have_current_path(new_record_path)
+
+      find("a[aria-label='やめる']").click
+
+      expect(page).to have_no_content("どの料理を作った？")
+      expect(page).to have_current_path(root_path)
+    end
+  end
+
   describe "★の評価" do
     before do
       click_on "＋ 作った記録をつける"

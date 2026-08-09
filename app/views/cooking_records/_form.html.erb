@@ -1,4 +1,8 @@
-<%= form_with model: [ recipe_book, recipe, cooking_record ], class: "flex flex-col gap-3.5" do |form| %>
+<%# 記録し終わったらシートを閉じてレシピ詳細に着地する。
+    フレームの target 任せにせず、送信先を明示する %>
+<%= form_with model: [ recipe_book, recipe, cooking_record ],
+      data: { turbo_frame: "_top" },
+      class: "flex flex-col gap-3.5" do |form| %>
   <% if cooking_record.errors.any? %>
     <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
       <ul class="list-inside list-disc">

@@ -111,6 +111,22 @@ RSpec.describe "CookingRecords", type: :request do
         expect(response.body).not_to include("＋ 作った記録を追加")
       end
 
+      # 背後のページを残すため、差し替え先の sheet フレームは
+      # レイアウトが常に1つだけ用意する（シート自身の画面では二重にしない）
+      it "sheet フレームはページに1つだけ" do
+        get new_recipe_book_recipe_cooking_record_path(book, recipe)
+        expect(response.body.scan('id="sheet"').size).to eq(1)
+
+        get root_path
+        expect(response.body.scan('id="sheet"').size).to eq(1)
+      end
+
+      it "シートの中は既定で外に出る（記録後はレシピ詳細に着地する）" do
+        get new_recipe_book_recipe_cooking_record_path(book, recipe)
+
+        expect(response.body).to match(/<turbo-frame[^>]*id="sheet"[^>]*target="_top"/)
+      end
+
       it "入口によらず同じ見出しで、今どの料理かはチップが示す" do
         get new_recipe_book_recipe_cooking_record_path(book, recipe)
 

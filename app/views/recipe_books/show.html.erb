@@ -117,6 +117,7 @@
               本のタイトルしか無く、通る意味がほとんどないのに必ず経由していた %>
           <li class="flex items-center gap-1 rounded-[10px] border border-paper-300 pr-1">
             <%= link_to new_recipe_book_recipe_cooking_record_path(@recipe_book, recipe),
+                  data: { turbo_frame: "sheet", turbo_action: "advance" },
                   class: "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 pl-3.5" do %>
               <span class="text-sm text-paper-500">☐</span>
               <span class="min-w-0 flex-1 truncate text-[15px] text-ink-700"><%= recipe.name %></span>
@@ -169,7 +170,9 @@
   <% end %>
 
   <div class="mt-6 flex gap-4 border-t border-dashed border-paper-300 pt-4 text-xs">
-    <%= link_to "本の情報を編集", edit_recipe_book_path(@recipe_book), class: "text-ink-400 underline" %>
+    <%= link_to "本の情報を編集", edit_recipe_book_path(@recipe_book),
+          data: { turbo_frame: "sheet", turbo_action: "advance" },
+          class: "text-ink-400 underline" %>
     <%= button_to "本を削除", @recipe_book, method: :delete,
           class: "text-tomato underline",
           form: { data: { turbo_confirm: "「#{@recipe_book.title}」を削除します。レシピと作成記録もすべて消えます。よろしいですか？" } } %>

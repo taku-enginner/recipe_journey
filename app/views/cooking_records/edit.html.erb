@@ -3,7 +3,7 @@
 <%= render layout: "shared/sheet",
       locals: {
         title: "記録を編集",
-        close_path: recipe_book_recipe_path(@recipe_book, @recipe),
+        close_path: root_path,
         subtitle: capture do %>
           <p class="flex items-center gap-2.5 rounded-xl bg-paper-200 px-3.5 py-2.5">
             <span class="shrink-0 text-[15px]"><%= dish_emoji(@recipe.name) %></span>

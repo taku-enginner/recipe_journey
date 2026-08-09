@@ -1,4 +1,6 @@
-<%= form_with model: recipe_book, class: "flex flex-col gap-4" do |form| %>
+<%# 保存し終わったらシートを閉じて本の詳細に着地する %>
+<%= form_with model: recipe_book, data: { turbo_frame: "_top" },
+      class: "flex flex-col gap-4" do |form| %>
   <%= render "shared/errors", record: recipe_book %>
 
   <div class="flex flex-col gap-1.5">

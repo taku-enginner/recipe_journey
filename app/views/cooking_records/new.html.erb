@@ -6,9 +6,10 @@
 <%= render layout: "shared/sheet",
       locals: {
         title: "作った記録をつける",
-        close_path: recipe_book_recipe_path(@recipe_book, @recipe),
+        close_path: root_path,
         subtitle: capture do %>
-          <%= link_to new_record_path, class: "flex items-center gap-2.5 rounded-xl bg-paper-200 px-3.5 py-2.5" do %>
+          <%= link_to new_record_path, data: { turbo_frame: "sheet", turbo_action: "advance" },
+                class: "flex items-center gap-2.5 rounded-xl bg-paper-200 px-3.5 py-2.5" do %>
             <span class="shrink-0 text-[15px]"><%= dish_emoji(@recipe.name) %></span>
             <span class="min-w-0 flex-1 truncate text-sm font-bold text-ink-900"><%= @recipe.name %></span>
             <span class="shrink-0 text-xs font-bold text-tomato">変更</span>

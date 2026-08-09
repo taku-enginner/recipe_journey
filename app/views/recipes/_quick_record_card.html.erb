@@ -36,6 +36,7 @@
               method: :delete,
               class: "flex h-11 items-center px-3 text-[13px] text-ink-700" %>
         <%= link_to "写真と感想", edit_recipe_book_recipe_cooking_record_path(book, recipe, record),
+              data: { turbo_frame: "sheet", turbo_action: "advance" },
               class: "flex h-11 items-center px-3 text-[13px] font-bold text-tomato" %>
       </div>
     </div>
