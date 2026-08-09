@@ -4,7 +4,6 @@
   <div class="flex flex-col gap-4">
     <div class="flex items-center justify-between">
       <span class="text-[13px] font-bold tracking-[0.14em] text-ink-200">レシピジャーニー</span>
-      <span class="text-[11px] text-ink-300"><%= Current.user.email_address %></span>
     </div>
 
     <div class="flex items-end gap-5">
@@ -34,56 +33,59 @@
 <%= link_to "＋ 作った記録をつける", new_record_path,
       class: "#{"-mt-10" unless flash_message?} mb-4 flex h-[62px] items-center justify-center gap-2 rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 
-<% if @recipe_books.any? %>
-  <section class="flex flex-col gap-3">
-    <h2 class="text-sm font-bold text-ink-900">旅の進捗</h2>
+<% if @books_count.positive? %>
+  <%# 今の旅: 最近記録した本だけ。冊数が増えても縦に伸びないようにする %>
+  <section class="flex flex-col gap-2.5">
+    <% if @current_books.any? %>
+      <h2 class="flex items-baseline gap-2">
+        <span class="text-sm font-bold text-ink-900">今の旅</span>
+        <span class="text-[11px] text-ink-400">最近記録した本</span>
+      </h2>
 
-    <% @recipe_books.each do |book| %>
-      <% if book.completed? %>
-        <%= link_to book, class: "flex items-center justify-between gap-3 rounded-2xl bg-yolk p-4" do %>
-          <span class="min-w-0">
-            <span class="block truncate text-base font-bold text-yolk-900"><%= book.title %></span>
-            <span class="block text-xs font-bold text-yolk-900/70">
-              <%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品 ・ 完全制覇
-            </span>
-          </span>
-          <span class="shrink-0 text-3xl">🎉</span>
-        <% end %>
-      <% else %>
-        <%= link_to book, class: "flex flex-col gap-3.5 rounded-2xl border border-paper-300 bg-paper-100 p-4 shadow-[0_2px_0_var(--color-paper-300)]" do %>
+      <% @current_books.each do |book| %>
+        <%= link_to book, class: "flex flex-col gap-3 rounded-2xl border border-paper-300 bg-paper-100 p-3.5 shadow-[0_2px_0_var(--color-paper-300)]" do %>
           <span class="flex items-start justify-between gap-3">
             <span class="min-w-0">
-              <span class="block truncate text-base font-bold text-ink-900"><%= book.title %></span>
-              <% if book.author.present? %>
-                <span class="block text-xs text-ink-400"><%= book.author %></span>
-              <% end %>
+              <span class="block truncate text-[15px] font-bold text-ink-900"><%= book.title %></span>
+              <span class="block text-xs text-ink-400">
+                <% if book.progress_available? %>
+                  <%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品 ・ あと <%= book.remaining_count %> 品
+                <% else %>
+                  <%= book.cooked_recipes_count %> 品 作った ・ 総数はまだ未設定
+                <% end %>
+              </span>
             </span>
 
             <% if book.progress_available? %>
               <span class="flex shrink-0 items-baseline gap-px text-tomato">
-                <span class="text-[38px] font-black leading-[0.9]"><%= book.achievement_rate %></span>
-                <span class="text-[15px] font-black">%</span>
+                <span class="text-[30px] font-black leading-[0.9]"><%= book.achievement_rate %></span>
+                <span class="text-[13px] font-black">%</span>
               </span>
             <% else %>
               <span class="flex shrink-0 items-baseline gap-px text-tomato">
-                <span class="text-[38px] font-black leading-[0.9]"><%= book.cooked_recipes_count %></span>
-                <span class="text-[15px] font-black">品</span>
+                <span class="text-[30px] font-black leading-[0.9]"><%= book.cooked_recipes_count %></span>
+                <span class="text-[13px] font-black">品</span>
               </span>
             <% end %>
           </span>
 
-          <%= render "recipe_books/progress_cells", recipe_book: book %>
-
-          <span class="flex justify-between border-t border-dashed border-paper-300 pt-2.5 text-xs text-ink-400">
-            <% if book.progress_available? %>
-              <span class="font-bold"><%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品</span>
-              <span>あと <%= book.remaining_count %> 品</span>
-            <% else %>
-              <span class="font-bold"><%= book.cooked_recipes_count %>品 作った</span>
-              <span>総数はまだ未設定</span>
-            <% end %>
-          </span>
+          <%= render "recipe_books/progress_cells", recipe_book: book, gap: "gap-1", radius: "rounded-[2px]" %>
         <% end %>
+      <% end %>
+    <% end %>
+
+    <%# 残りは1行にまとめて一覧へ送る。制覇した本もここに畳まれる %>
+    <% if @other_books_count.positive? %>
+      <%= link_to recipe_books_path, class: "flex h-[52px] items-center gap-2.5 rounded-xl border border-paper-300 bg-paper-100 px-3.5" do %>
+        <span class="text-base">📚</span>
+        <span class="flex-1 text-sm text-ink-900">
+          <% if @current_books.any? %>ほかに<% end %>
+          <b><%= @other_books_count %>冊</b>
+          <% if @completed_books_count.positive? %>
+            ・ 制覇 <b><%= @completed_books_count %>冊</b>
+          <% end %>
+        </span>
+        <span class="text-lg text-paper-500">›</span>
       <% end %>
     <% end %>
   </section>
@@ -134,8 +136,10 @@
   </section>
 <% end %>
 
-<div class="mt-10 border-t border-dashed border-paper-300 pt-4">
+<%# 設定画面は作らない。アカウントの手当てはここに置く %>
+<div class="mt-10 flex items-center justify-between border-t border-dashed border-paper-300 pt-4">
+  <span class="min-w-0 truncate text-xs text-ink-400"><%= Current.user.email_address %></span>
   <%= button_to "ログアウト", session_path, method: :delete,
-        class: "text-xs text-ink-400 underline",
+        class: "shrink-0 text-xs text-ink-400 underline",
         form: { data: { turbo_confirm: "ログアウトしますか？" } } %>
 </div>

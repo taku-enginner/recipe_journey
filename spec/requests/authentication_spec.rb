@@ -5,9 +5,11 @@ RSpec.describe "Authentication", type: :request do
   let!(:user) { User.create!(email_address: "taku@example.com", password: password) }
 
   describe "未認証のアクセス" do
-    it "root はログイン画面にリダイレクトされる" do
+    it "root は紹介ページで、アプリ本体はログイン画面にリダイレクトされる" do
       get root_path
+      expect(response).to have_http_status(:ok)
 
+      get recipe_books_path
       expect(response).to redirect_to(new_session_path)
     end
   end
@@ -36,8 +38,10 @@ RSpec.describe "Authentication", type: :request do
       delete session_path
       expect(response).to redirect_to(new_session_path)
 
+      # root は紹介ページに戻り、ログイン後のホームは出なくなる
       get root_path
-      expect(response).to redirect_to(new_session_path)
+      expect(response.body).not_to include("今月")
+      expect(response.body).to include("旅をはじめる")
     end
   end
 end

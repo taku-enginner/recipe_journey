@@ -3,20 +3,22 @@
     濃色の帯の上に置くときは filled_color と dashed_color を渡す。 %>
 <% filled_color = local_assigns.fetch(:filled_color, "bg-tomato") %>
 <% dashed_color = local_assigns.fetch(:dashed_color, "border-paper-400") %>
+<% gap = local_assigns.fetch(:gap, "gap-[5px]") %>
+<% radius = local_assigns.fetch(:radius, "rounded-[3px]") %>
 
-<div class="grid grid-cols-10 gap-[5px]">
+<div class="grid grid-cols-10 <%= gap %>">
   <% if recipe_book.progress_available? %>
     <% filled, empty = progress_cells(recipe_book) %>
     <% filled.times do %>
-      <span class="aspect-square w-full rounded-[3px] <%= filled_color %>"></span>
+      <span class="aspect-square w-full <%= radius %> <%= filled_color %>"></span>
     <% end %>
     <% empty.times do %>
-      <span class="aspect-square w-full rounded-[3px] bg-track"></span>
+      <span class="aspect-square w-full <%= radius %> bg-track"></span>
     <% end %>
   <% else %>
     <% stamp_cells(recipe_book).times do %>
-      <span class="aspect-square w-full rounded-[3px] <%= filled_color %>"></span>
+      <span class="aspect-square w-full <%= radius %> <%= filled_color %>"></span>
     <% end %>
-    <span class="aspect-square w-full rounded-[3px] border border-dashed <%= dashed_color %>"></span>
+    <span class="aspect-square w-full <%= radius %> border border-dashed <%= dashed_color %>"></span>
   <% end %>
 </div>

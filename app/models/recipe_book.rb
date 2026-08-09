@@ -15,6 +15,15 @@ class RecipeBook < ApplicationRecord
 
   scope :recently_added, -> { order(created_at: :desc) }
 
+  # ホームの「今の旅」。全冊を並べると冊数に比例して縦に伸びるので、
+  # 最近記録した本だけを最後に記録した順で引く
+  scope :recently_recorded, ->(since) {
+    joins(:cooking_records)
+      .where(cooking_records: { cooked_at: since.. })
+      .group(:id)
+      .order(Arel.sql("MAX(cooking_records.cooked_at) DESC"))
+  }
+
   def progress_available?
     total_recipes_count.present?
   end
@@ -38,6 +47,11 @@ class RecipeBook < ApplicationRecord
     return nil unless progress_available?
 
     [ total_recipes_count - cooked_recipes_count, 0 ].max
+  end
+
+  # 1皿でも記録があれば旅は始まっている。積読と区別するために使う
+  def started?
+    cooking_records.any?
   end
 
   # 同じレシピを何度作ってもここでは1皿ずつ数える

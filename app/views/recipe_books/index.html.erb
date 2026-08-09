@@ -1,86 +1,108 @@
 <% content_for :title, "レシピ本" %>
 
 <% content_for :header do %>
-  <div class="flex items-end justify-between">
-    <div>
-      <h1 class="text-[22px] font-black text-paper-50">レシピ本</h1>
-      <% if @recipe_books.any? %>
-        <p class="mt-1 text-xs text-ink-300">
-          <%= @recipe_books.size %>冊
-          <% if @recipes_total.positive? %>
-            ・ <%= @cooked_total %> / <%= @recipes_total %> 品
-          <% end %>
-        </p>
-      <% end %>
+  <div class="flex flex-col gap-3.5">
+    <div class="flex items-end justify-between">
+      <div>
+        <h1 class="text-[22px] font-black text-paper-50">レシピ本</h1>
+        <% if @books_count.positive? %>
+          <p class="mt-1 text-xs text-ink-300">
+            <%= @books_count %>冊
+            <% if @recipes_total.positive? %>
+              ・ <%= @cooked_total %> / <%= @recipes_total %> 品
+            <% end %>
+          </p>
+        <% end %>
+      </div>
+      <%= link_to "＋ 追加", new_recipe_book_path,
+            class: "-mr-3 flex h-11 items-center px-3 text-sm font-bold text-yolk" %>
     </div>
-    <%= link_to "＋ 追加", new_recipe_book_path,
-          class: "-mr-3 flex h-11 items-center px-3 text-sm font-bold text-yolk" %>
+
+    <%# 冊数が一定を超えたときだけ出す %>
+    <% if @searchable %>
+      <%= form_with url: recipe_books_path, method: :get,
+            data: { turbo_frame: "books", controller: "search", action: "input->search#submit" } do |form| %>
+        <%= form.label :q, "本のタイトルで探す", class: "sr-only" %>
+        <%= form.search_field :q, value: @query, autocomplete: "off", placeholder: "🔍 本のタイトルで探す",
+              class: "h-11 w-full rounded-xl bg-[#4C4C39] px-3.5 text-sm text-paper-50 caret-yolk outline-none placeholder:text-ink-300" %>
+        <%= form.submit "探す", class: "sr-only" %>
+      <% end %>
+    <% end %>
   </div>
 <% end %>
 
-<% if @recipe_books.any? %>
-  <ul class="flex flex-col gap-3">
-    <% @recipe_books.each do |book| %>
-      <% cooked = @cooked_counts[book.id].to_i %>
-      <% completed = book.completed? %>
-      <li>
-        <%= link_to book, class: "flex gap-3 rounded-2xl p-3.5 #{completed ? "bg-yolk" : "border border-paper-300 bg-paper-100 shadow-[0_2px_0_var(--color-paper-300)]"}" do %>
-          <% if book.cover_image.attached? %>
-            <%= image_tag book.cover_image.variant(:thumb),
-                  class: "h-[88px] w-16 shrink-0 rounded object-cover" %>
-          <% else %>
-            <% emoji, tile_class = book_tile(book) %>
-            <span class="grid h-[88px] w-16 shrink-0 place-items-center rounded border text-3xl <%= tile_class %>">
-              <%= emoji %>
-            </span>
-          <% end %>
-
-          <span class="flex min-w-0 flex-1 flex-col gap-2">
-            <span class="block">
-              <span class="block truncate text-base font-bold <%= completed ? "text-yolk-900" : "text-ink-900" %>"><%= book.title %></span>
-              <% if book.author.present? %>
-                <span class="mt-0.5 block truncate text-xs <%= completed ? "text-[#7A5A16]" : "text-ink-400" %>"><%= book.author %></span>
-              <% end %>
-            </span>
-
-            <% if book.progress_available? %>
-              <span class="mt-auto flex items-end justify-between">
-                <span class="text-xs font-bold <%= completed ? "text-yolk-900" : "text-ink-700" %>">
-                  <%= cooked %> / <%= book.total_recipes_count %> 品
-                </span>
-                <% if completed %>
-                  <span class="text-[15px] font-black whitespace-nowrap text-yolk-900">🎉 制覇</span>
-                <% else %>
-                  <span class="flex items-baseline gap-px text-tomato">
-                    <span class="text-[26px] leading-[0.9] font-black"><%= book.achievement_rate %></span>
-                    <span class="text-xs font-black">%</span>
-                  </span>
-                <% end %>
-              </span>
-
-              <% if completed %>
-                <span class="block h-2 rounded bg-yolk-900"></span>
-              <% else %>
-                <span class="block h-2 overflow-hidden rounded bg-track">
-                  <span class="block h-full bg-tomato" style="width: <%= book.achievement_rate %>%"></span>
-                </span>
-              <% end %>
-            <% else %>
-              <span class="mt-auto flex items-end justify-between">
-                <span class="text-xs font-bold text-ink-700"><%= cooked %> 品作った</span>
-                <span class="text-xs text-ink-400">全レシピ数は未入力</span>
-              </span>
+<%= turbo_frame_tag "books" do %>
+  <% if @recipe_books.any? %>
+    <div class="flex flex-col gap-4">
+      <% if @ongoing_books.any? %>
+        <section class="flex flex-col gap-2">
+          <h2 class="flex items-baseline gap-2">
+            <span class="text-[13px] font-bold text-ink-900">旅の途中</span>
+            <span class="text-xs text-ink-400"><%= @ongoing_books.size %>冊</span>
+          </h2>
+          <ul class="flex flex-col gap-2">
+            <% @ongoing_books.each do |book| %>
+              <li><%= render "recipe_books/ongoing_book", book: book, cooked: @cooked_counts[book.id].to_i %></li>
             <% end %>
-          </span>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <div class="mt-6 rounded-2xl border-2 border-dashed border-paper-500 p-8 text-center">
-    <p class="text-sm text-ink-400">まだレシピ本がありません。</p>
-    <p class="mt-1 text-xs text-ink-300">手元の1冊から旅を始めよう。</p>
-    <%= link_to "レシピ本を追加", new_recipe_book_path,
-          class: "mt-5 inline-block rounded-full bg-tomato px-5 py-2.5 text-sm font-bold text-white" %>
-  </div>
+          </ul>
+        </section>
+      <% end %>
+
+      <%# 積読。旅の途中とは意味が違うので進捗バーを出さない %>
+      <% if @unstarted_books.any? %>
+        <section class="flex flex-col gap-2">
+          <h2 class="flex items-baseline gap-2">
+            <span class="text-[13px] font-bold text-ink-900">まだ始めていない</span>
+            <span class="text-xs text-ink-400"><%= @unstarted_books.size %>冊</span>
+          </h2>
+          <ul class="flex flex-col gap-1.5">
+            <% @unstarted_books.each do |book| %>
+              <% emoji, _tile_class = book_tile(book) %>
+              <li>
+                <%= link_to book, class: "flex min-h-11 items-center gap-2.5 rounded-[10px] border border-paper-300 px-3 py-2.5" do %>
+                  <span class="text-base"><%= emoji %></span>
+                  <span class="min-w-0 flex-1 truncate text-sm text-ink-700"><%= book.title %></span>
+                  <% if book.progress_available? %>
+                    <span class="shrink-0 text-[11px] text-ink-400">0 / <%= book.total_recipes_count %></span>
+                  <% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <%# 終わった旅。残っている旅が見えにくくなるので畳んでおく %>
+      <% if @completed_books.any? %>
+        <details class="rounded-xl border border-yolk bg-[#FDF3DF] px-3.5 py-3">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
+            <span class="text-base">🎉</span>
+            <span class="flex-1 text-sm font-bold text-yolk-900">制覇した本　<%= @completed_books.size %>冊</span>
+            <span class="text-xs text-[#96742C]">▾</span>
+          </summary>
+          <ul class="mt-3 flex flex-col gap-1.5 border-t border-dashed border-yolk/40 pt-3">
+            <% @completed_books.each do |book| %>
+              <% emoji, _tile_class = book_tile(book) %>
+              <li>
+                <%= link_to book, class: "flex min-h-11 items-center gap-2.5 text-sm text-yolk-900" do %>
+                  <span class="text-base"><%= emoji %></span>
+                  <span class="min-w-0 flex-1 truncate"><%= book.title %></span>
+                  <span class="shrink-0 text-[11px]"><%= book.total_recipes_count %>品</span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
+    </div>
+  <% elsif @query.present? %>
+    <p class="py-4 text-sm text-ink-400">「<%= @query %>」に一致する本はありません。</p>
+  <% else %>
+    <div class="mt-6 rounded-2xl border-2 border-dashed border-paper-500 p-8 text-center">
+      <p class="text-sm text-ink-400">まだレシピ本がありません。</p>
+      <p class="mt-1 text-xs text-ink-300">手元の1冊から旅を始めよう。</p>
+      <%= link_to "レシピ本を追加", new_recipe_book_path,
+            class: "mt-5 inline-block rounded-full bg-tomato px-5 py-2.5 text-sm font-bold text-white" %>
+    </div>
+  <% end %>
 <% end %>

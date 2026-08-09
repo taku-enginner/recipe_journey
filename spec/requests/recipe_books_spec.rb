@@ -27,6 +27,32 @@ RSpec.describe "RecipeBooks", type: :request do
       end
     end
 
+    describe "一覧の区分" do
+      it "旅の途中 / まだ始めていない / 制覇した本 に分かれる" do
+        ongoing = create(:recipe_book, user: user, title: "旅の途中の本", total_recipes_count: 10)
+        create(:cooking_record, recipe: create(:recipe, recipe_book: ongoing))
+        create(:recipe_book, user: user, title: "積んである本", total_recipes_count: 10)
+        done = create(:recipe_book, user: user, title: "制覇した本のタイトル", total_recipes_count: 1)
+        create(:cooking_record, recipe: create(:recipe, recipe_book: done))
+
+        get recipe_books_path
+
+        expect(response.body).to include("旅の途中")
+        expect(response.body).to include("まだ始めていない")
+        expect(response.body).to include("制覇した本")
+        # 積読は旅の途中と意味が違うので進捗バーを出さない
+        expect(response.body.index("旅の途中")).to be < response.body.index("まだ始めていない")
+      end
+
+      it "冊数が少ないうちは検索欄を出さない" do
+        create(:recipe_book, user: user)
+
+        get recipe_books_path
+
+        expect(response.body).not_to include("本のタイトルで探す")
+      end
+    end
+
     describe "各画面が開ける" do
       let!(:book) { create(:recipe_book, user: user) }
 

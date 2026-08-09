@@ -1,0 +1,33 @@
+<%# 旅の途中の本。ここだけ進捗バーと達成率を出す %>
+<%= link_to book, class: "flex gap-3 rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)]" do %>
+  <% if book.cover_image.attached? %>
+    <%= image_tag book.cover_image.variant(:thumb),
+          class: "h-[66px] w-12 shrink-0 rounded object-cover" %>
+  <% else %>
+    <% emoji, tile_class = book_tile(book) %>
+    <span class="grid h-[66px] w-12 shrink-0 place-items-center rounded border text-[22px] <%= tile_class %>">
+      <%= emoji %>
+    </span>
+  <% end %>
+
+  <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <span class="block truncate text-[15px] font-bold text-ink-900"><%= book.title %></span>
+
+    <% if book.progress_available? %>
+      <span class="mt-auto flex items-baseline justify-between">
+        <span class="text-[11px] text-ink-400"><%= cooked %> / <%= book.total_recipes_count %> 品</span>
+        <span class="text-lg leading-none font-black text-tomato">
+          <%= book.achievement_rate %><span class="text-[11px]">%</span>
+        </span>
+      </span>
+      <span class="block h-1.5 overflow-hidden rounded bg-track">
+        <span class="block h-full bg-tomato" style="width: <%= [ book.achievement_rate, 100 ].min %>%"></span>
+      </span>
+    <% else %>
+      <span class="mt-auto flex items-baseline justify-between">
+        <span class="text-[11px] text-ink-400"><%= cooked %> 品 作った</span>
+        <span class="text-[11px] text-ink-400">総数はまだ未設定</span>
+      </span>
+    <% end %>
+  </span>
+<% end %>

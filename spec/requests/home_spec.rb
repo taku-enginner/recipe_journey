@@ -5,8 +5,17 @@ RSpec.describe "Home", type: :request do
   let(:book) { create(:recipe_book, user: user, title: "至高のパスタ", total_recipes_count: 100) }
 
   describe "未認証" do
-    it "ログイン画面にリダイレクトされる" do
+    it "ログイン画面ではなく紹介ページが出る" do
       get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("レシピ本で")
+      expect(response.body).to include(new_registration_path)
+      expect(response.body).to include(new_session_path)
+    end
+
+    it "アプリ本体の画面はログイン画面にリダイレクトされる" do
+      get recipe_books_path
 
       expect(response).to redirect_to(new_session_path)
     end

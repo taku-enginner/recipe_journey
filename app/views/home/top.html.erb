@@ -1,0 +1,104 @@
+<% content_for :title, "レシピジャーニー — レシピ本で旅をする" %>
+
+<% content_for :header do %>
+  <div class="flex flex-col items-center gap-5 py-2 text-center">
+    <%= render "home/app_mark" %>
+
+    <div class="flex flex-col gap-2.5">
+      <p class="text-[13px] font-bold tracking-[0.2em] text-yolk">レシピジャーニー</p>
+      <h1 class="text-[30px] leading-snug font-black text-paper-50">レシピ本で<br>旅をする。</h1>
+      <p class="text-pretty text-sm leading-loose text-ink-200">
+        買ったまま眠っているレシピ本の「まだ作っていない料理」を、1品ずつ減らしていく記録アプリです。
+      </p>
+    </div>
+  </div>
+<% end %>
+
+<div class="flex flex-col gap-6 py-4">
+  <section class="flex gap-4">
+    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-tomato-50 text-xl">🍳</span>
+    <div class="flex flex-col gap-1">
+      <h2 class="text-base font-bold text-ink-900">作った直後に、1〜2分で</h2>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        料理名・日付・★評価だけで記録は完了。写真と感想は任意です。キッチンで片手のまま終わります。
+      </p>
+    </div>
+  </section>
+
+  <section class="flex gap-4">
+    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-paper-200 text-xl">📗</span>
+    <div class="flex flex-col gap-1">
+      <h2 class="text-base font-bold text-ink-900">一冊ぶんのマスが埋まっていく</h2>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        本ごとに達成率が出ます。作るたびにマスが増えるだけなので、数字が下がることはありません。
+      </p>
+      <div class="mt-2 grid grid-cols-10 gap-1" aria-hidden="true">
+        <% 30.times do |i| %>
+          <span class="aspect-square w-full rounded-[2px] <%= i < 14 ? "bg-tomato" : "bg-track" %>"></span>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex gap-4">
+    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-yolk-100/60 text-xl">🎉</span>
+    <div class="flex flex-col gap-1">
+      <h2 class="text-base font-bold text-ink-900">一冊を作り切ると、制覇</h2>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        最後の1品を記録した瞬間に、その本の旅の記録がまとまって出てきます。
+      </p>
+    </div>
+  </section>
+</div>
+
+<div class="mb-4 flex flex-col gap-2 rounded-2xl border border-paper-300 bg-paper-100 px-5 py-4">
+  <p class="text-[13px] font-bold text-ink-900">ひとりで使うための記録帳です</p>
+  <p class="text-pretty text-xs leading-loose text-ink-400">共有機能もSNSもありません。</p>
+</div>
+
+<%# ホーム画面に追加済み（スタンドアロン）で開いている人には要らないので隠す %>
+<details class="mb-6 rounded-2xl border border-paper-300 bg-paper-100 px-5 py-4 standalone:hidden">
+  <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
+    <span class="text-base">📲</span>
+    <span class="flex-1 text-[13px] font-bold text-ink-900">ホーム画面に追加すると、アプリのように開けます</span>
+    <span class="shrink-0 text-xs text-ink-400">▾</span>
+  </summary>
+
+  <ol class="mt-4 flex flex-col gap-3.5 border-t border-dashed border-paper-300 pt-4">
+    <li class="flex gap-3">
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-ink-800 text-[11px] font-bold text-paper-50">1</span>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        Safari の画面下にある共有ボタン
+        <span class="mx-0.5 inline-flex size-5 translate-y-1 items-center justify-center rounded border border-paper-400 text-[11px] text-ink-900">↑</span>
+        を押す
+      </p>
+    </li>
+    <li class="flex gap-3">
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-ink-800 text-[11px] font-bold text-paper-50">2</span>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        メニューを下にスクロールして<b class="font-bold text-ink-900">「ホーム画面に追加」</b>を選ぶ
+      </p>
+    </li>
+    <li class="flex gap-3">
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-ink-800 text-[11px] font-bold text-paper-50">3</span>
+      <p class="text-pretty text-[13px] leading-loose text-ink-700">
+        右上の<b class="font-bold text-ink-900">「追加」</b>を押す
+      </p>
+    </li>
+  </ol>
+
+  <div class="mt-4 flex items-center gap-3 rounded-xl bg-paper-200 px-4 py-3">
+    <%= render "home/app_mark", size: :small %>
+    <p class="text-pretty text-xs leading-loose text-yolk-900">
+      このアイコンがホーム画面に並びます。以降はここから直接ひらけます。
+    </p>
+  </div>
+</details>
+
+<%# 読みながらでも「はじめる」に届くよう、下端に貼り付けておく %>
+<div class="sticky bottom-0 -mx-5 flex flex-col gap-2.5 border-t border-paper-300 bg-paper-50 px-6 pt-3.5 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+  <%= link_to "旅をはじめる", new_registration_path,
+        class: "flex h-[58px] items-center justify-center rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
+  <%= link_to "ログイン", new_session_path,
+        class: "flex h-12 items-center justify-center text-sm font-bold text-ink-700" %>
+</div>

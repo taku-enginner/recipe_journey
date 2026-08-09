@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* ホーム画面に追加済みで開いている人には、追加手順を出さない */
+@custom-variant standalone (@media (display-mode: standalone));
+
 @theme {
   --font-sans: "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
 

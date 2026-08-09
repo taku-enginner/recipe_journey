@@ -1,0 +1,11 @@
+<%# アプリアイコンと同じ図案。埋まったマスと、いま作った1マスと、まだのマス。
+    画像を足したくないので CSS の格子で描く %>
+<% small = local_assigns[:size] == :small %>
+
+<span class="grid shrink-0 grid-cols-3 <%= small ? "size-11 gap-[3px] rounded-[10px] bg-ink-800 p-2" : "size-[72px] gap-1.5 rounded-[18px] bg-[#2E2E20] p-3.5" %>"
+      aria-hidden="true">
+  <% rounded = small ? "rounded-[1px]" : "rounded-[3px]" %>
+  <% %w[ bg-yolk bg-yolk bg-yolk bg-yolk bg-yolk bg-tomato bg-[#5C5C46] bg-[#5C5C46] bg-[#5C5C46] ].each do |cell| %>
+    <span class="<%= rounded %> <%= cell %>"></span>
+  <% end %>
+</span>
