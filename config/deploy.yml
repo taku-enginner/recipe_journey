@@ -38,18 +38,40 @@ env:
     - SECRET_KEY_BASE
     - R2_ACCESS_KEY_ID
     - R2_SECRET_ACCESS_KEY
+    # accessory の MYSQL_ROOT_PASSWORD と同じ値を入れる
+    - DB_PASSWORD
   clear:
     SOLID_QUEUE_IN_PUMA: true
     RAILS_LOG_LEVEL: info
+    # accessory のコンテナ名。Kamal が service 名を前置する
+    DB_HOST: recipe-journey-mysql
     # 写真は R2 に置く。DB だけがボリュームに残る。
     R2_ENDPOINT: https://4d4a16e900b729cbb0b6d0a142a0bacf.r2.cloudflarestorage.com
     R2_BUCKET: recipe-journey
     # R2 バケットに当てたカスタムドメイン。配信はここから行われる。
     R2_PUBLIC_HOST: https://recipe-img.takakusagi.dev
 
-# SQLite の DB と ActiveStorage の画像がどちらも storage/ に入る
+# MySQL に移す前の SQLite ファイルがここに残っている。
+# 移行タスク（bin/rails sqlite:to_mysql）がこれを読むので、移行が済むまで外さない。
 volumes:
   - "recipe_journey_storage:/rails/storage"
+
+accessories:
+  # 本番の MySQL。アプリと同じ Debian に同居させる。
+  # ポートは publish しない（Kamal のネットワーク内でだけ引ければよい）。
+  mysql:
+    image: mysql:8.4
+    host: debian
+    env:
+      clear:
+        MYSQL_DATABASE: recipe_journey_production
+      secret:
+        - MYSQL_ROOT_PASSWORD
+    # MYSQL_DATABASE は1つしか作れないので、残りは init.sql で作る
+    files:
+      - config/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    directories:
+      - data:/var/lib/mysql
 
 asset_path: /rails/public/assets
 

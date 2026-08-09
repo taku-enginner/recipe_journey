@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# 開発・テスト用の MySQL をコンテナで動かす（ホストで直接開発するとき用）。
+# devcontainer の中では compose の mysql サービスが同じ役目をするので不要。
+#
+#   bin/dev-db up      起動
+#   bin/dev-db down    停止
+#   bin/dev-db status  状態
+#   bin/dev-db logs    ログ
+#   bin/dev-db cli     mysql クライアントに入る
+set -euo pipefail
+
+CONTAINER=rj_mysql
+IMAGE=mysql:8.4
+PORT=3306
+PASSWORD=password
+
+# docker が PATH に無い環境（brew link されていない）向けの保険
+if ! command -v docker >/dev/null 2>&1; then
+  for dir in /opt/homebrew/Cellar/docker/*/bin; do
+    [ -x "$dir/docker" ] && PATH="$dir:$PATH" && break
+  done
+fi
+
+# colima を使っている場合のソケット
+if [ -z "${DOCKER_HOST:-}" ] && [ -S "$HOME/.config/colima/default/docker.sock" ]; then
+  export DOCKER_HOST="unix://$HOME/.config/colima/default/docker.sock"
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+  echo "docker が見つからない。devcontainer の中なら compose の mysql サービスを使うので、" >&2
+  echo "このスクリプトは要らない（DB_HOST=${DB_HOST:-未設定}）。" >&2
+  exit 1
+fi
+
+# 起動直後は接続を受けないので、ping が通るまで待つ
+wait_for_mysql() {
+  for _ in $(seq 60); do
+    if docker exec "$CONTAINER" mysqladmin ping -h 127.0.0.1 -uroot -p"$PASSWORD" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+case "${1:-up}" in
+  up)
+    if docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+      echo "すでに起動している"
+    else
+      docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+      # データはコンテナを消しても残るよう名前付きボリュームへ
+      docker run -d --name "$CONTAINER" \
+        -p "$PORT:3306" \
+        -e MYSQL_ROOT_PASSWORD="$PASSWORD" \
+        -e MYSQL_DATABASE=recipe_journey_development \
+        -v rj_mysql_data:/var/lib/mysql \
+        "$IMAGE" >/dev/null
+      echo "起動した"
+    fi
+
+    if wait_for_mysql; then
+      docker exec "$CONTAINER" mysql -uroot -p"$PASSWORD" -e "SELECT VERSION()" 2>/dev/null | tail -1
+    else
+      echo "MySQL が応答しない。bin/dev-db logs を見る" >&2
+      exit 1
+    fi
+    ;;
+  down)
+    docker rm -f "$CONTAINER" >/dev/null 2>&1 && echo "停止した" || echo "動いていない"
+    ;;
+  status)
+    docker ps -a --filter "name=$CONTAINER" --format '{{.Names}} | {{.Status}} | {{.Ports}}'
+    docker exec "$CONTAINER" mysqladmin ping -h 127.0.0.1 -uroot -p"$PASSWORD" 2>/dev/null || echo "応答なし"
+    ;;
+  logs)
+    docker logs "$CONTAINER"
+    ;;
+  cli)
+    docker exec -it "$CONTAINER" mysql -uroot -p"$PASSWORD" "${2:-recipe_journey_development}"
+    ;;
+  *)
+    echo "usage: bin/dev-db [up|down|status|logs|cli]" >&2
+    exit 1
+    ;;
+esac

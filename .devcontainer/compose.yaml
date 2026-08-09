@@ -13,6 +13,17 @@ services:
       - ..:/workspaces/recipe_journey:cached
       # gem はコンテナを作り直しても消えないようにボリュームへ
       - bundle:/bundle
+      # Claude Code のログイン・履歴・設定はコンテナ側に閉じる。
+      # ホストの ~/.claude や ~/.claude.json をマウントすると、両側の Claude Code が
+      # 同じファイルを rename で書き合って壊れる（実際に壊した）。
+      - claude-home:/home/vscode/.claude
+      # 共有するのは記憶だけ。置き場はプロジェクトのパスから決まるため、
+      # ホスト側（-Users-taku-myapp-recipe-journey）の実体を
+      # コンテナ側（-workspaces-recipe-journey）の位置に当てる。
+      # ホスト側のディレクトリが無いと root 所有で作られるので、先に mkdir しておくこと。
+      - ${HOME}/.claude/projects/-Users-taku-myapp-recipe-journey/memory:/home/vscode/.claude/projects/-workspaces-recipe-journey/memory
+      # gh のログインもコンテナ側（ホストは macOS の keychain なので共有できない）
+      - gh-config:/home/vscode/.config/gh
 
     # ブラウザで手動確認するため。VS Code は forwardPorts で勝手に転送するが、
     # CLI や素の compose では publish しないとホストから届かない。
@@ -26,12 +37,22 @@ services:
       CHROME_URL: http://chrome:9222
       CAPYBARA_HOST: rails-app
       CAPYBARA_PORT: "3999"
+      # DB は同じネットワークの mysql サービス。ホスト直で開発するときは
+      # 既定の 127.0.0.1（bin/dev-db が立てる）が使われる
+      DB_HOST: mysql
+      # .mcp.json の context7 が使う。.devcontainer/.env に書くか、ホストで export する
+      CONTEXT7_API_KEY: ${CONTEXT7_API_KEY:-}
 
     # プロセスが終わってもコンテナを落とさない
     command: sleep infinity
 
     depends_on:
-      - chrome
+      chrome:
+        condition: service_started
+      # 起動直後の MySQL は接続を受けないので、healthcheck が通るまで待つ。
+      # postCreateCommand の bin/setup が db:prepare を叩くため、ここは必須
+      mysql:
+        condition: service_healthy
 
   # js: true の system spec 用。CDP を 9222 で待ち受ける。
   # ホストで開発するときは bin/test-browser が同じイメージを立てる。
@@ -40,5 +61,27 @@ services:
     restart: unless-stopped
     shm_size: 2gb
 
+  # 開発・テスト用の MySQL。本番は Kamal の accessory（config/deploy.yml）。
+  # ホストで開発するときは bin/dev-db が同じイメージを立てる。
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: recipe_journey_development
+    # 作り直しても消えないようにボリュームへ
+    volumes:
+      - mysql-data:/var/lib/mysql
+    # depends_on の service_healthy 判定に使う
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-ppassword" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
 volumes:
   bundle:
+  gh-config:
+  claude-home:
+  mysql-data:

@@ -4,7 +4,12 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.3"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
-# Use sqlite3 as the database for Active Record
+# MySQL 用のドライバ。mysql2 と違い libmysqlclient を要らないので、
+# 本番・devcontainer どちらの Dockerfile にもビルド依存を足さずに済む
+gem "trilogy"
+
+# 移行用。lib/tasks/sqlite_to_mysql.rake が本番の storage/*.sqlite3 を読むために要る。
+# 本番のデータを移し終えたら、この gem と rake タスクごと消してよい
 gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"

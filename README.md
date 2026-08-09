@@ -11,9 +11,9 @@
 |------|------|
 | フレームワーク | Rails 8.1（Hotwire / importmap） |
 | Ruby | 4.0.6（mise で管理） |
-| DB | SQLite |
+| DB | MySQL 8.4（ドライバは trilogy） |
 | CSS | Tailwind CSS v4 |
-| 画像 | Active Storage（local disk） |
+| 画像 | Active Storage（開発は local disk、本番は Cloudflare R2） |
 | 認証 | Rails 標準の authentication generator |
 | テスト | RSpec + factory_bot + Capybara |
 | デプロイ | Kamal 2 + Cloudflare Tunnel |
@@ -46,14 +46,46 @@ CDP で繋ぐので、追加の手当ては要らない。gem は名前付きボ
 
 **Kamal のデプロイはホスト側でやる。** コンテナに docker ソケットも SSH 鍵も渡していない。
 
-### ホストで直接
+### コンテナの中の Claude Code
+
+`claude` と `gh` を入れてある。**macOS では Go 製の CLI が証明書検証で塞がれて
+`gh` も `docker manifest` も動かないが、Linux のここでは動く。**
+
+共有しているのは**記憶だけ**。`~/.claude/projects/-Users-taku-myapp-recipe-journey/memory`
+をコンテナ側の対応する位置にマウントしている。**ホストの `~/.claude` や `~/.claude.json` は
+マウントしない。** 両側の Claude Code が同じ設定ファイルを rename で書き合って壊れるため
+（一度壊して `~/.claude/backups/` から戻した）。
+
+そのぶん、コンテナ側では次が必要になる:
+
+- **ログインは1回だけ**（`claude` を起動して認証）。名前付きボリュームに残るので作り直しても消えない
+- **MCP はリポジトリの `.mcp.json`**（notion と context7）。初回は `claude` の中で承認する
+- context7 の API キーは `.devcontainer/.env` に `CONTEXT7_API_KEY=...` と書く（`.env*` は gitignore 済み）
+- **gh も1回 `gh auth login`**（ホストは macOS の keychain なので共有できない）
+- playwright の MCP は入れていない。ブラウザは `chrome` サービスがいるが、
+  Chrome の DevTools が Host ヘッダを検査するのでサービス名では繋げない
+
+初回に **ホスト側の記憶ディレクトリが無いと root 所有で作られる**ので、先に作っておく:
 
 ```
+mkdir -p ~/.claude/projects/-Users-taku-myapp-recipe-journey/memory
+```
+
+### ホストで直接
+
+MySQL はコンテナで動かす（`bin/dev-db` が面倒を見る）。
+
+```
+bin/dev-db up
 bundle install
 bin/rails db:prepare
 ```
 
 `db:prepare` で開発用ユーザー `dev@example.com` / `password` が作られる。
+
+`bin/dev-db` は `up` / `down` / `status` / `logs` / `cli` を取る。データは名前付きボリューム
+`rj_mysql_data` に残るのでコンテナを消しても消えない。devcontainer の中では compose の
+`mysql` サービスが同じ役目をするので不要。
 
 ## ローカルでの確認
 
@@ -138,11 +170,20 @@ book.achievement_rate   # => 25
 
 ### Docker で本番相当を確認
 
-イメージをビルドして起動する。
+イメージをビルドして起動する。DB は devcontainer の `mysql` サービスに相乗りするので、
+同じネットワークに入れる。R2 は使わないがブート時に設定を組み立てるため、
+ダミー値を渡さないと Active Storage の初期化で落ちる。
 
 ```
 docker build -t recipe_journey:dev .
-docker run -d --name rj_test -e SECRET_KEY_BASE=$(openssl rand -hex 64) -p 3300:80 recipe_journey:dev
+docker run -d --name rj_test \
+  --network recipe-journey_default \
+  -e SECRET_KEY_BASE=$(openssl rand -hex 64) \
+  -e DB_HOST=mysql -e DB_PASSWORD=password \
+  -e R2_ENDPOINT=https://example.invalid -e R2_BUCKET=dummy \
+  -e R2_ACCESS_KEY_ID=dummy -e R2_SECRET_ACCESS_KEY=dummy \
+  -e R2_PUBLIC_HOST=https://img.example.invalid \
+  -p 3300:80 recipe_journey:dev
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3300/up
 ```
 
@@ -207,5 +248,10 @@ kamal migrate
 
 構成は Cloudflare Tunnel → kamal-proxy(80) → app。ポートは1つも公開しない。
 TLS は Cloudflare が終端するので `proxy.ssl` は false。
-SQLite の DB と Active Storage の画像はどちらも `storage/` に入るため、
-ボリューム1つで両方永続化できる。
+
+DB は accessory の MySQL（`kamal accessory boot mysql`）。同じサーバーに同居し、
+ポートは公開せず Kamal のネットワーク内でだけ引く。データは accessory の
+`directories: data:/var/lib/mysql` で永続化する。primary 以外の3スキーマ
+（cache / queue / cable）は `config/mysql/init.sql` が初回に作る。
+
+`.kamal/secrets` には `MYSQL_ROOT_PASSWORD` と、同じ値の `DB_PASSWORD` を置く。
