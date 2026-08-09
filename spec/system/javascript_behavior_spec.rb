@@ -92,33 +92,61 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
     end
   end
 
-  describe "最近作った料理のカルーセル" do
-    it "自動で次のカードへ進み、触ると止まる" do
+  describe "また作った？のカルーセル" do
+    before do
       3.times do |i|
         recipe = create(:recipe, recipe_book: book, name: "パスタ#{i}")
-        create(:cooking_record, recipe: recipe, cooked_at: i.days.ago.to_date)
+        create_list(:cooking_record, 3 - i, recipe: recipe)
       end
+    end
 
+    it "自動で次のカードへ進み、触ると止まる" do
       visit root_path
-      carousel = find("[data-controller='carousel']")
+      track = find("[data-carousel-target='track']")
 
-      # カード3枚は実機幅だと 66px しか溢れないため、スクロールできる余地を作る。
+      # カード3枚は実機幅だと少ししか溢れないため、スクロールできる余地を作る。
       # 見たいのはコントローラの挙動なので、幅だけ縮めて溢れを確実にする。
-      carousel.evaluate_script("this.style.maxWidth = '200px'")
-      start = carousel.evaluate_script("this.scrollLeft")
+      track.evaluate_script("this.style.maxWidth = '200px'")
+      start = track.evaluate_script("this.scrollLeft")
 
       # 自動再生は 4 秒間隔
       sleep 5
-      moved = carousel.evaluate_script("this.scrollLeft")
+      moved = track.evaluate_script("this.scrollLeft")
       expect(moved).to be > start
 
       # 触ると止まる。クリックはカードのリンクを踏んで遷移するので pointerdown だけ起こす
-      carousel.evaluate_script("this.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
-      carousel.evaluate_script("this.scrollLeft = 0")
-      stopped = carousel.evaluate_script("this.scrollLeft")
+      track.evaluate_script("this.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+      # scroll-smooth が効いているので、戻し切るのを待ってから基準を取る
+      track.evaluate_script("this.scrollLeft = 0")
+      sleep 1
+      stopped = track.evaluate_script("this.scrollLeft")
 
       sleep 5
-      expect(carousel.evaluate_script("this.scrollLeft")).to be_within(2).of(stopped)
+      expect(track.evaluate_script("this.scrollLeft")).to be_within(2).of(stopped)
+    end
+
+    it "★を押すと確認を挟まずその場で記録され、取り消せる" do
+      card = "#quick_record_recipe_#{Recipe.find_by(name: "パスタ0").id}"
+      before_count = CookingRecord.count
+
+      visit root_path
+
+      within(card) do
+        # ★は5つとも見た目が同じなので value で選ぶ
+        find("button[name='cooking_record[rating]'][value='3']").click
+        expect(page).to have_content("記録しました")
+      end
+
+      expect(CookingRecord.count).to eq(before_count + 1)
+      # 画面遷移していない（ホームのまま）
+      expect(page).to have_content("今の旅")
+
+      within(card) do
+        click_on "取り消す"
+        expect(page).to have_content("押すと")
+      end
+
+      expect(CookingRecord.count).to eq(before_count)
     end
   end
 end

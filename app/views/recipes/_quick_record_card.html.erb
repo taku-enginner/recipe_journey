@@ -1,0 +1,78 @@
+<%# 「また作った？」の1枚。料理名は分かっていて日付は今日なので、残るのは★だけ。
+    ★を押した時点で記録が成立する。確認ダイアログは1タップを2タップに戻すので置かず、
+    誤爆は取り消しで受ける。
+    record が渡っているときだけ「記録しました」の面を出す（リロードすると消える）。 %>
+<% record = local_assigns[:record] %>
+<% book = recipe.recipe_book %>
+<% latest = recipe.cooking_records.max_by(&:cooked_at) %>
+
+<div id="<%= dom_id(recipe, :quick_record) %>"
+     data-carousel-target="slide"
+     class="w-[calc(100%-2rem)] shrink-0 snap-center overflow-hidden rounded-2xl border border-paper-300 bg-paper-100 shadow-[0_2px_0_var(--color-paper-300)]">
+  <% if record %>
+    <div class="relative grid h-[132px] place-items-center bg-paper-200 text-[52px]">
+      <% if latest&.image&.attached? %>
+        <%= image_tag latest.image.variant(:thumb), class: "h-full w-full object-cover" %>
+      <% else %>
+        <%= dish_emoji(recipe.name) %>
+      <% end %>
+
+      <div class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-ink-800/70">
+        <span class="text-[26px]">🚩</span>
+        <p class="text-sm font-bold text-paper-50">記録しました</p>
+        <p class="text-[11px] text-ink-200">
+          今月 <%= Current.user.dishes_this_month %> 皿
+          <% if book.progress_available? %>
+            ・ <%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品
+          <% end %>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 py-1.5 pr-2 pl-3.5">
+      <p class="text-xs tracking-wider text-yolk"><%= render "shared/stars", rating: record.rating %></p>
+      <div class="flex items-center">
+        <%= button_to "取り消す", recipe_book_recipe_cooking_record_path(book, recipe, record, quick: 1),
+              method: :delete,
+              class: "flex h-11 items-center px-3 text-[13px] text-ink-700" %>
+        <%= link_to "写真と感想", edit_recipe_book_recipe_cooking_record_path(book, recipe, record),
+              class: "flex h-11 items-center px-3 text-[13px] font-bold text-tomato" %>
+      </div>
+    </div>
+  <% else %>
+    <%= link_to recipe_book_recipe_path(book, recipe), class: "block" do %>
+      <span class="grid h-[132px] place-items-center overflow-hidden bg-paper-200 text-[52px]">
+        <% if latest&.image&.attached? %>
+          <%= image_tag latest.image.variant(:thumb), class: "h-full w-full object-cover" %>
+        <% else %>
+          <%= dish_emoji(recipe.name) %>
+        <% end %>
+      </span>
+      <span class="block px-3.5 pt-3">
+        <span class="block truncate text-base font-bold text-ink-900"><%= recipe.name %></span>
+        <span class="mt-0.5 block text-[11px] text-ink-400">
+          <%= recipe.cooked_count %>回作った
+          <% if latest %>・ 最後は <%= l latest.cooked_at, format: :long %><% end %>
+        </span>
+      </span>
+    <% end %>
+
+    <%# 送るのは rating だけ。作った日はサーバー側で今日を入れる
+        （端末の時計に依存させない） %>
+    <%# 記録した瞬間に自動送りを止める。祝っている最中に次のカードへ流れると意味が消える %>
+    <%= form_with url: recipe_book_recipe_cooking_records_path(book, recipe, quick: 1),
+          data: { action: "submit->carousel#pause" },
+          class: "flex items-center justify-between px-2 pt-0.5 pb-2" do |form| %>
+      <div class="flex">
+        <% CookingRecord::RATINGS.each do |n| %>
+          <%= form.button n, type: :submit, name: "cooking_record[rating]", value: n,
+                class: "grid size-12 place-items-center text-[26px] leading-none text-paper-400 active:scale-95",
+                aria: { label: "★#{n}で今日の記録をつける" } do %>
+            ★
+          <% end %>
+        <% end %>
+      </div>
+      <span class="pr-2 text-right text-xs leading-snug text-ink-700">押すと<br>今日で記録</span>
+    <% end %>
+  <% end %>
+</div>

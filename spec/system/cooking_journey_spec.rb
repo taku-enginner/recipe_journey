@@ -48,7 +48,9 @@ RSpec.describe "料理の旅", type: :system do
     expect(page).to have_content("作った")
 
     click_on "ホーム"
-    expect(page).to have_content("最近作った料理")
+    # 一度作った料理は常連料理の近道に並び、次からは★1回で記録できる
+    expect(page).to have_content("また作った？")
     expect(page).to have_content("カルボナーラ")
+    expect(page).to have_content("押すと")
   end
 end

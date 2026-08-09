@@ -1,0 +1,15 @@
+<%# 1タップ記録。変わった3か所だけ差し替える %>
+<%= turbo_stream.replace dom_id(@recipe, :quick_record) do %>
+  <%= render "recipes/quick_record_card", recipe: @recipe, record: @cooking_record %>
+<% end %>
+
+<%= turbo_stream.replace "home_counts" do %>
+  <%= render "home/counts",
+        dishes_this_month: Current.user.dishes_this_month,
+        dishes_total: Current.user.dishes_total %>
+<% end %>
+
+<%# 「今の旅」に出ていない本なら、この id は無いので何も起きない %>
+<%= turbo_stream.replace dom_id(@recipe_book, :progress) do %>
+  <%= render "home/current_book", book: @recipe_book %>
+<% end %>

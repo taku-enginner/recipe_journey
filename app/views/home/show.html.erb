@@ -6,25 +6,7 @@
       <span class="text-[13px] font-bold tracking-[0.14em] text-ink-200">レシピジャーニー</span>
     </div>
 
-    <div class="flex items-end gap-5">
-      <div>
-        <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">今月</p>
-        <p class="flex items-baseline gap-1">
-          <span class="text-[52px] font-black leading-none text-yolk"><%= @dishes_this_month %></span>
-          <span class="text-[15px] font-bold text-ink-200">皿</span>
-        </p>
-      </div>
-      <%# 1皿も記録が無いうちは 0 が2つ並ぶだけなので、累計は出さない %>
-      <% if @dishes_total.positive? %>
-        <div class="pb-2">
-          <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">累計</p>
-          <p class="flex items-baseline gap-1">
-            <span class="text-[26px] font-black leading-tight text-paper-50"><%= @dishes_total %></span>
-            <span class="text-[13px] font-bold text-ink-200">皿</span>
-          </p>
-        </div>
-      <% end %>
-    </div>
+    <%= render "home/counts", dishes_this_month: @dishes_this_month, dishes_total: @dishes_total %>
   </div>
 <% end %>
 
@@ -42,36 +24,7 @@
         <span class="text-[11px] text-ink-400">最近記録した本</span>
       </h2>
 
-      <% @current_books.each do |book| %>
-        <%= link_to book, class: "flex flex-col gap-3 rounded-2xl border border-paper-300 bg-paper-100 p-3.5 shadow-[0_2px_0_var(--color-paper-300)]" do %>
-          <span class="flex items-start justify-between gap-3">
-            <span class="min-w-0">
-              <span class="block truncate text-[15px] font-bold text-ink-900"><%= book.title %></span>
-              <span class="block text-xs text-ink-400">
-                <% if book.progress_available? %>
-                  <%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品 ・ あと <%= book.remaining_count %> 品
-                <% else %>
-                  <%= book.cooked_recipes_count %> 品 作った ・ 総数はまだ未設定
-                <% end %>
-              </span>
-            </span>
-
-            <% if book.progress_available? %>
-              <span class="flex shrink-0 items-baseline gap-px text-tomato">
-                <span class="text-[30px] font-black leading-[0.9]"><%= book.achievement_rate %></span>
-                <span class="text-[13px] font-black">%</span>
-              </span>
-            <% else %>
-              <span class="flex shrink-0 items-baseline gap-px text-tomato">
-                <span class="text-[30px] font-black leading-[0.9]"><%= book.cooked_recipes_count %></span>
-                <span class="text-[13px] font-black">品</span>
-              </span>
-            <% end %>
-          </span>
-
-          <%= render "recipe_books/progress_cells", recipe_book: book, size: 9 %>
-        <% end %>
-      <% end %>
+      <%= render partial: "home/current_book", collection: @current_books, as: :book %>
     <% end %>
 
     <%# 残りは1行にまとめて一覧へ送る。制覇した本もここに畳まれる %>
@@ -109,28 +62,23 @@
   </div>
 <% end %>
 
-<% if @recent_records.any? %>
-  <section class="mt-6 flex flex-col gap-2.5">
-    <h2 class="text-sm font-bold text-ink-900">最近作った料理</h2>
-
-    <div class="-mx-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 [scrollbar-width:none]"
-         data-controller="carousel">
-      <% @recent_records.each do |record| %>
-        <%= link_to recipe_book_recipe_path(record.recipe.recipe_book, record.recipe),
-              class: "flex w-[132px] shrink-0 snap-start flex-col gap-1.5" do %>
-          <span class="grid h-[104px] place-items-center overflow-hidden rounded-2xl border border-paper-300 bg-paper-200 text-[40px]">
-            <% if record.image.attached? %>
-              <%= image_tag record.image.variant(:thumb), class: "h-full w-full object-cover" %>
-            <% else %>
-              <%= dish_emoji(record.recipe.name) %>
-            <% end %>
-          </span>
-          <span class="truncate text-[13px] font-bold text-ink-900"><%= record.recipe.name %></span>
-          <span class="text-[11px] tracking-wider text-yolk">
-            <%= "★" * record.rating %><span class="text-paper-400"><%= "★" * (CookingRecord::RATINGS.max - record.rating) %></span>
-            <span class="text-ink-400"><%= l record.cooked_at, format: :short %></span>
-          </span>
+<%# 常連料理の近道。★を押した時点で今日の記録になる %>
+<% if @quick_recipes.any? %>
+  <section class="mt-6 flex flex-col gap-2.5"
+           data-controller="carousel" data-carousel-interval-value="4000">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold text-ink-900">また作った？</h2>
+      <div class="flex gap-1.5" data-carousel-target="dots" aria-hidden="true">
+        <% @quick_recipes.each_with_index do |_recipe, i| %>
+          <span class="h-1 rounded-full transition-all <%= i.zero? ? "w-4 bg-tomato" : "w-1.5 bg-paper-400" %>"></span>
         <% end %>
+      </div>
+    </div>
+
+    <div data-carousel-target="track"
+         class="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <% @quick_recipes.each do |recipe| %>
+        <%= render "recipes/quick_record_card", recipe: recipe %>
       <% end %>
     </div>
   </section>

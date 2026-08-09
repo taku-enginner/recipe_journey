@@ -83,20 +83,28 @@ RSpec.describe "Home", type: :request do
       expect(response.body).not_to include("一番作った")
     end
 
-    describe "最近作った料理" do
-      it "直近3件だけをスライドで並べる" do
+    describe "また作った？（常連料理の近道）" do
+      it "作った回数の多い3品だけをスライドで並べる" do
         4.times do |i|
           recipe = create(:recipe, recipe_book: book, name: "パスタ#{i}")
-          create(:cooking_record, recipe: recipe, cooked_at: i.days.ago.to_date)
+          create_list(:cooking_record, 4 - i, recipe: recipe)
         end
 
         get root_path
 
-        # cooked_at が新しい3件が出て、最も古いものは出ない
+        # 回数の多い3品が出て、最も少ないものは出ない
         expect(response.body).to include("パスタ0")
         expect(response.body).to include("パスタ1")
         expect(response.body).to include("パスタ2")
         expect(response.body).not_to include("パスタ3")
+      end
+
+      it "作ったことがない料理は出ない（押せば記録になってしまうため）" do
+        create(:recipe, recipe_book: book, name: "まだ作っていないレシピ")
+
+        get root_path
+
+        expect(response.body).not_to include("まだ作っていないレシピ")
       end
 
       it "横スワイプと自動再生の配線が入る" do
@@ -106,8 +114,21 @@ RSpec.describe "Home", type: :request do
         get root_path
 
         expect(response.body).to include("snap-x")
-        expect(response.body).to include("snap-start")
+        expect(response.body).to include("snap-center")
         expect(response.body).to include('data-controller="carousel"')
+        expect(response.body).to include('data-carousel-target="track"')
+      end
+
+      it "★を押すと今日の記録になる（rating だけを送る）" do
+        recipe = create(:recipe, recipe_book: book, name: "カルボナーラ")
+        create(:cooking_record, recipe: recipe)
+
+        get root_path
+
+        expect(response.body).to include(recipe_book_recipe_cooking_records_path(book, recipe, quick: 1))
+        expect(response.body).to include("押すと")
+        # 日付の入力欄はカードに出さない（サーバー側で今日を入れる）
+        expect(response.body).not_to include("cooking_record[cooked_at]")
       end
 
       it "写真がない記録は料理名から推測した絵文字を出す" do

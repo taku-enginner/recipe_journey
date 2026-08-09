@@ -1,0 +1,14 @@
+<%# 1タップ記録の取り消し。記録前の値で同じ3か所を戻す %>
+<%= turbo_stream.replace dom_id(@recipe, :quick_record) do %>
+  <%= render "recipes/quick_record_card", recipe: @recipe %>
+<% end %>
+
+<%= turbo_stream.replace "home_counts" do %>
+  <%= render "home/counts",
+        dishes_this_month: Current.user.dishes_this_month,
+        dishes_total: Current.user.dishes_total %>
+<% end %>
+
+<%= turbo_stream.replace dom_id(@recipe_book, :progress) do %>
+  <%= render "home/current_book", book: @recipe_book %>
+<% end %>

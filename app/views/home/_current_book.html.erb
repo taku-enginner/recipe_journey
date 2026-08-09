@@ -1,0 +1,30 @@
+<%# 1タップ記録のあと Turbo Stream でここだけ差し替える %>
+<%= link_to book, id: dom_id(book, :progress),
+      class: "flex flex-col gap-3 rounded-2xl border border-paper-300 bg-paper-100 p-3.5 shadow-[0_2px_0_var(--color-paper-300)]" do %>
+  <span class="flex items-start justify-between gap-3">
+    <span class="min-w-0">
+      <span class="block truncate text-[15px] font-bold text-ink-900"><%= book.title %></span>
+      <span class="block text-xs text-ink-400">
+        <% if book.progress_available? %>
+          <%= book.cooked_recipes_count %> / <%= book.total_recipes_count %> 品 ・ あと <%= book.remaining_count %> 品
+        <% else %>
+          <%= book.cooked_recipes_count %> 品 作った ・ 総数はまだ未設定
+        <% end %>
+      </span>
+    </span>
+
+    <% if book.progress_available? %>
+      <span class="flex shrink-0 items-baseline gap-px text-tomato">
+        <span class="text-[30px] font-black leading-[0.9]"><%= book.achievement_rate %></span>
+        <span class="text-[13px] font-black">%</span>
+      </span>
+    <% else %>
+      <span class="flex shrink-0 items-baseline gap-px text-tomato">
+        <span class="text-[30px] font-black leading-[0.9]"><%= book.cooked_recipes_count %></span>
+        <span class="text-[13px] font-black">品</span>
+      </span>
+    <% end %>
+  </span>
+
+  <%= render "recipe_books/progress_cells", recipe_book: book, size: 9 %>
+<% end %>

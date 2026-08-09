@@ -1,7 +1,8 @@
 class HomeController < ApplicationController
   allow_unauthenticated_access only: :show
 
-  RECENT_LIMIT = 3
+  # 「また作った？」に出す常連料理の数。カルーセルで捲れる範囲に留める
+  QUICK_LIMIT = 3
   # 「今の旅」に出す冊数と、その対象にする期間
   CURRENT_BOOKS_LIMIT = 2
   RECENT_WINDOW = 30.days
@@ -27,9 +28,10 @@ class HomeController < ApplicationController
     @other_books_count = @books_count - @current_books.size
     @completed_books_count = books.count(&:completed?)
 
-    @recent_records = user.cooking_records
-                          .recent_first
-                          .limit(RECENT_LIMIT)
-                          .includes(:image_attachment, recipe: :recipe_book)
+    # 常連料理の近道。ここから★を押すだけで今日の記録が成立する
+    @quick_recipes = user.recipes
+                         .most_cooked
+                         .limit(QUICK_LIMIT)
+                         .preload(:recipe_book, cooking_records: :image_attachment)
   end
 end
