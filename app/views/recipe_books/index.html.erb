@@ -31,7 +31,10 @@
   </div>
 <% end %>
 
-<%= turbo_frame_tag "books" do %>
+<%# 検索でこの中身だけ差し替える。ただし中のリンク（本の詳細・追加）は
+    フレームの外へ出す。target を付けないと本の詳細に books フレームを探しに行き、
+    無いので Turbo が「Content missing」を出す %>
+<%= turbo_frame_tag "books", target: "_top" do %>
   <% if @recipe_books.any? %>
     <div class="flex flex-col gap-4">
       <% if @ongoing_books.any? %>

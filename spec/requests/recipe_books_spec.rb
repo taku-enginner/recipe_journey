@@ -44,6 +44,17 @@ RSpec.describe "RecipeBooks", type: :request do
         expect(response.body.index("旅の途中")).to be < response.body.index("まだ始めていない")
       end
 
+      # 本の詳細には books フレームが無いので、target を外さないと
+      # タップした瞬間に Turbo が「Content missing」を出す
+      it "一覧のフレームから本の詳細へはフレームの外に出る" do
+        create(:recipe_book, user: user)
+
+        get recipe_books_path
+
+        expect(response.body).to include('id="books"')
+        expect(response.body).to match(/<turbo-frame[^>]*id="books"[^>]*target="_top"/)
+      end
+
       it "冊数が少ないうちは検索欄を出さない" do
         create(:recipe_book, user: user)
 
