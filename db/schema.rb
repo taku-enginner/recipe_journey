@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_09_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_09_120000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "添付とレコードの紐付け", force: :cascade do |t|
     t.bigint "blob_id", null: false, comment: "実体ファイル"
     t.datetime "created_at", null: false, comment: "作成日時"
@@ -81,10 +81,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_09_000000) do
   end
 
   create_table "recipes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "本に載る料理1品", force: :cascade do |t|
+    t.boolean "bookmarked", default: false, null: false, comment: "つくりたい印。まだ作っていない品にだけ意味がある"
     t.datetime "created_at", null: false, comment: "作成日時"
     t.string "name", null: false, comment: "料理名"
     t.bigint "recipe_book_id", null: false, comment: "収録元のレシピ本"
     t.datetime "updated_at", null: false, comment: "更新日時"
+    t.index ["recipe_book_id", "bookmarked"], name: "index_recipes_on_recipe_book_id_and_bookmarked"
     t.index ["recipe_book_id"], name: "index_recipes_on_recipe_book_id"
   end
 

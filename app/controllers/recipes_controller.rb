@@ -4,7 +4,6 @@ class RecipesController < ApplicationController
 
   def show
     @cooking_records = @recipe.cooking_records.recent_first.with_attached_image
-    @favorited = @recipe.favorited_by?(Current.user)
   end
 
   def edit

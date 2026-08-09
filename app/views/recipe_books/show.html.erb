@@ -104,6 +104,42 @@
     <%= form.submit "追加", class: "shrink-0 text-sm font-bold text-tomato" %>
   <% end %>
 
+  <%# まだ = 旅の残り。減っていくのが進捗なので「作った」より先に出す %>
+  <% if @not_cooked_recipes.any? %>
+    <section class="flex flex-col gap-2">
+      <h2 class="flex items-baseline gap-2">
+        <span class="text-[13px] font-bold text-ink-900">まだ</span>
+        <span class="text-xs text-ink-400"><%= @not_cooked_recipes.size %>品</span>
+      </h2>
+      <ul class="flex flex-col gap-1.5">
+        <% @not_cooked_recipes.each do |recipe| %>
+          <%# 🔖 は行リンクの兄弟。中に入れると行リンクがタップを吸う %>
+          <li class="flex items-center gap-1 rounded-[10px] border border-paper-300 pr-1">
+            <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
+                  class: "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 pl-3.5" do %>
+              <span class="text-sm text-paper-500">☐</span>
+              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-700"><%= recipe.name %></span>
+            <% end %>
+
+            <% if recipe.bookmarked? %>
+              <%= button_to recipe_book_recipe_bookmark_path(@recipe_book, recipe), method: :delete,
+                    class: "grid size-11 shrink-0 place-items-center text-base",
+                    aria: { label: "「#{recipe.name}」をつくりたいから外す", pressed: "true" } do %>
+                🔖
+              <% end %>
+            <% else %>
+              <%= button_to recipe_book_recipe_bookmark_path(@recipe_book, recipe), method: :post,
+                    class: "grid size-11 shrink-0 place-items-center text-base opacity-25 grayscale",
+                    aria: { label: "「#{recipe.name}」をつくりたいに入れる", pressed: "false" } do %>
+                🔖
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <% if @cooked_recipes.any? %>
     <section class="flex flex-col gap-2">
       <h2 class="flex items-baseline gap-2">
@@ -116,38 +152,8 @@
             <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
                   class: "flex min-h-11 items-center gap-2.5 rounded-[10px] border border-paper-300 bg-paper-100 px-3.5 py-2" do %>
               <span class="text-sm text-tomato">☑</span>
-              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-900">
-                <%= recipe.name %>
-                <% if @favorited_recipe_ids.include?(recipe.id) %>
-                  <span class="text-yolk">★</span>
-                <% end %>
-              </span>
+              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-900"><%= recipe.name %></span>
               <span class="shrink-0 text-xs text-yolk">★<%= recipe.cooked_count %>回</span>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
-
-  <% if @not_cooked_recipes.any? %>
-    <section class="flex flex-col gap-2">
-      <h2 class="flex items-baseline gap-2">
-        <span class="text-[13px] font-bold text-ink-900">気になっている</span>
-        <span class="text-xs text-ink-400"><%= @not_cooked_recipes.size %>品</span>
-      </h2>
-      <ul class="flex flex-col gap-1.5">
-        <% @not_cooked_recipes.each do |recipe| %>
-          <li>
-            <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
-                  class: "flex min-h-11 items-center gap-2.5 rounded-[10px] border border-paper-300 px-3.5 py-2" do %>
-              <span class="text-sm text-paper-500">☐</span>
-              <span class="min-w-0 flex-1 truncate text-[15px] text-ink-700">
-                <%= recipe.name %>
-                <% if @favorited_recipe_ids.include?(recipe.id) %>
-                  <span class="text-yolk">★</span>
-                <% end %>
-              </span>
             <% end %>
           </li>
         <% end %>

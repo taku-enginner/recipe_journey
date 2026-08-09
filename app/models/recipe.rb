@@ -15,6 +15,23 @@ class Recipe < ApplicationRecord
   scope :cooked, -> { where(id: CookingRecord.select(:recipe_id)) }
   scope :not_cooked, -> { where.not(id: CookingRecord.select(:recipe_id)) }
 
+  # 記録の起点の「よく作る」。手で育てる印ではなく、作った回数から自動で決まる
+  scope :most_cooked, -> {
+    joins(:cooking_records)
+      .group(:id)
+      .order(Arel.sql("COUNT(cooking_records.id) DESC"), Arel.sql("MAX(cooking_records.cooked_at) DESC"))
+  }
+
+  # 「作った」は最後に作った順。直前に作ったものが上に来る
+  scope :recently_cooked, -> {
+    joins(:cooking_records)
+      .group(:id)
+      .order(Arel.sql("MAX(cooking_records.cooked_at) DESC"))
+  }
+
+  # 「まだ」は 🔖 を先頭に、あとは登録順。旅の残りなので減っていくのが進捗
+  scope :bookmarked_first, -> { order(bookmarked: :desc, created_at: :asc) }
+
   def cooked?
     cooking_records.any?
   end

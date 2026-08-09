@@ -47,7 +47,7 @@ RSpec.describe "QuickRecords", type: :request do
 
         get new_record_path, params: { q: "パスタ" }
 
-        expect(response.body).to include("2回作った")
+        expect(response.body).to include("2回")
         expect(response.body).to include("まだ作っていない")
       end
 
@@ -56,7 +56,7 @@ RSpec.describe "QuickRecords", type: :request do
 
         get new_record_path, params: { q: "存在しない料理" }
 
-        expect(response.body).to include("一致するレシピはありません")
+        expect(response.body).to include("見つかりませんでした")
         expect(response.body).to include("新しい料理を登録して記録")
       end
 
@@ -66,6 +66,38 @@ RSpec.describe "QuickRecords", type: :request do
         get new_record_path
 
         expect(response.body).not_to include("他人のレシピ")
+      end
+
+      describe "よく作る（検索していないときの初期表示）" do
+        it "作った回数の多い順に並ぶ" do
+          many = create(:recipe, recipe_book: book, name: "よく作るほう")
+          few  = create(:recipe, recipe_book: book, name: "たまに作るほう")
+          create_list(:cooking_record, 3, recipe: many)
+          create(:cooking_record, recipe: few)
+
+          get new_record_path
+
+          expect(response.body).to include("よく作る")
+          expect(response.body.index("よく作るほう")).to be < response.body.index("たまに作るほう")
+        end
+
+        it "作ったことがないレシピは出ない（手で選ばせない）" do
+          create(:recipe, recipe_book: book, name: "まだ作っていないレシピ")
+
+          get new_record_path
+
+          expect(response.body).not_to include("まだ作っていないレシピ")
+          expect(response.body).to include("料理名を入力して探すか")
+        end
+
+        it "レシピ本が1冊も無いときはフォームに入れず、本の登録に送る" do
+          book.destroy!
+
+          get new_record_path
+
+          expect(response.body).to include("まずレシピ本を1冊登録してください")
+          expect(response.body).to include(new_recipe_book_path)
+        end
       end
     end
 

@@ -1,5 +1,8 @@
 require "rails_helper"
 
+# ★を「評価」と「お気に入り」の2つに使うのをやめ、記録の起点は「よく作る」
+# （作った回数順・自動）に切り替えた。お気に入りは画面から外したが、
+# 登録済みのデータを捨てないためにテーブルと API は残してある。
 RSpec.describe "Favorites", type: :request do
   let(:user) { create(:user) }
   let(:book) { create(:recipe_book, user: user) }
@@ -40,24 +43,6 @@ RSpec.describe "Favorites", type: :request do
       }.to change(Favorite, :count).by(-1)
     end
 
-    it "レシピ詳細に ☆ が出て、押すと ★ になる" do
-      get recipe_book_recipe_path(book, recipe)
-      expect(response.body).to include("☆")
-
-      post recipe_book_recipe_favorite_path(book, recipe)
-
-      get recipe_book_recipe_path(book, recipe)
-      expect(response.body).to include("★")
-    end
-
-    it "本の詳細でお気に入りが分かる" do
-      create(:favorite, user: user, recipe: recipe)
-
-      get recipe_book_path(book)
-
-      expect(response.body).to include("★")
-    end
-
     it "他ユーザーのレシピはお気に入りにできない" do
       others_book = create(:recipe_book)
       others_recipe = create(:recipe, recipe_book: others_book)
@@ -68,45 +53,25 @@ RSpec.describe "Favorites", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
-  end
 
-  describe "記録画面の初期表示" do
-    before { sign_in(user) }
+    describe "画面からは外してある" do
+      before { create(:favorite, user: user, recipe: recipe) }
 
-    it "検索していないときはお気に入りが並ぶ" do
-      create(:favorite, user: user, recipe: recipe)
-      create(:recipe, recipe_book: book, name: "ペペロンチーノ")
+      it "レシピ詳細に ☆/★ のトグルを出さない（★は評価専用）" do
+        get recipe_book_recipe_path(book, recipe)
 
-      get new_record_path
+        expect(response.body).not_to include("お気に入りに追加")
+        expect(response.body).not_to include("お気に入りから外す")
+      end
 
-      expect(response.body).to include("お気に入り")
-      expect(response.body).to include("カルボナーラ")
-      expect(response.body).not_to include("ペペロンチーノ")
-    end
+      it "記録の起点の見出しは「よく作る」で、お気に入りではない" do
+        create(:cooking_record, recipe: recipe)
 
-    it "お気に入りがないときは案内を出す" do
-      get new_record_path
+        get new_record_path
 
-      expect(response.body).to include("料理名を入力して探すか")
-      expect(response.body).not_to include("カルボナーラ")
-    end
-
-    it "検索するとお気に入り以外も対象になる" do
-      create(:recipe, recipe_book: book, name: "ペペロンチーノ")
-
-      get new_record_path, params: { q: "ペペ" }
-
-      expect(response.body).to include("ペペロンチーノ")
-    end
-
-    it "お気に入りにした順で新しいものが上に出る" do
-      older = create(:recipe, recipe_book: book, name: "古いお気に入り")
-      create(:favorite, user: user, recipe: older, created_at: 2.days.ago)
-      create(:favorite, user: user, recipe: recipe, created_at: 1.hour.ago)
-
-      get new_record_path
-
-      expect(response.body.index("カルボナーラ")).to be < response.body.index("古いお気に入り")
+        expect(response.body).to include("よく作る")
+        expect(response.body).not_to include("お気に入り")
+      end
     end
   end
 end

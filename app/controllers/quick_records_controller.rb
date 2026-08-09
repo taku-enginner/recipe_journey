@@ -1,11 +1,17 @@
 class QuickRecordsController < ApplicationController
+  # 起点に出す「よく作る」の数。多すぎると探すより読むほうが遅くなる
+  FREQUENT_LIMIT = 6
+
   def new
     @query = params[:q].to_s.strip
+    @has_books = Current.user.recipe_books.exists?
+
+    return unless @has_books
 
     if @query.present?
       @books_with_recipes = searched_recipes_grouped_by_book
     else
-      @favorite_recipes = favorite_recipes
+      @frequent_recipes = frequent_recipes
     end
   end
 
@@ -57,12 +63,14 @@ class QuickRecordsController < ApplicationController
              .group_by(&:recipe_book)
     end
 
-    # 検索していないときの初期表示。お気に入りに入れた順で新しいものから。
-    def favorite_recipes
-      Current.user.favorites
-             .includes(recipe: [ :recipe_book, :cooking_records ])
-             .order(created_at: :desc)
-             .map(&:recipe)
+    # 検索していないときの初期表示。手で育てる印ではなく作った回数から自動で決まる
+    def frequent_recipes
+      # group + order を使うので includes は不可（eager_load が JOIN 先の列を
+      # SELECT に足して only_full_group_by に触れる）。preload で別クエリにする
+      Current.user.recipes
+             .most_cooked
+             .limit(FREQUENT_LIMIT)
+             .preload(:recipe_book, :cooking_records)
     end
 
     def sanitize_sql_like(value)

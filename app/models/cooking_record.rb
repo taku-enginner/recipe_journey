@@ -19,11 +19,18 @@ class CookingRecord < ApplicationRecord
   scope :recent_first, -> { order(cooked_at: :desc, created_at: :desc) }
   scope :cooked_in, ->(range) { where(cooked_at: range) }
 
+  # つくりたい（🔖）は旅の残りに付ける印なので、通過した地点には残さない
+  after_create_commit :clear_recipe_bookmark
+
   def self.default_cooked_at
     Date.current
   end
 
   private
+    def clear_recipe_bookmark
+      recipe.update_column(:bookmarked, false) if recipe.bookmarked?
+    end
+
     def cooked_at_not_in_future
       return if cooked_at.blank?
 

@@ -101,7 +101,7 @@ RSpec.describe "CookingRecords", type: :request do
     end
 
     describe "本の詳細での分割表示" do
-      it "作った / 気になっている に分かれる" do
+      it "まだ / 作った に分かれる" do
         cooked = create(:recipe, recipe_book: book, name: "ボロネーゼ")
         create(:cooking_record, recipe: cooked)
         create(:recipe, recipe_book: book, name: "ペペロンチーノ")
@@ -109,7 +109,8 @@ RSpec.describe "CookingRecords", type: :request do
         get recipe_book_path(book)
 
         expect(response.body).to include("作った")
-        expect(response.body).to include("気になっている")
+        # 旅の残り。ユーザーが選んだ結果ではなく記録が0件の全部なので「まだ」
+        expect(response.body).to include(">まだ<")
         expect(response.body).to include("ボロネーゼ")
         expect(response.body).to include("ペペロンチーノ")
         expect(response.body).to include("あと")

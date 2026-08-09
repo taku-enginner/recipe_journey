@@ -16,7 +16,9 @@
           <span class="block truncate text-base font-bold text-ink-900"><%= recipe.name %></span>
           <span class="block text-xs text-ink-400">
             <% if recipe.cooked? %>
-              <%= recipe.cooked_count %>回作った ・ 平均 ★<%= recipe.average_rating %>
+              <%= recipe.cooked_count %>回
+              <% if recipe.cooked_count > 1 %>・ 平均<% end %>
+              <span class="text-yolk">★<%= recipe.average_rating %></span>
             <% else %>
               まだ作っていない
             <% end %>

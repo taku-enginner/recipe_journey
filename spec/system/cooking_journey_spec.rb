@@ -21,7 +21,7 @@ RSpec.describe "料理の旅", type: :system do
 
     fill_in "レシピ名", with: "カルボナーラ"
     click_on "追加"
-    expect(page).to have_content("気になっている")
+    expect(page).to have_content("まだ")
     expect(page).to have_content("カルボナーラ")
 
     fill_in "レシピ名", with: "ペペロンチーノ"

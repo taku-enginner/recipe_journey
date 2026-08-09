@@ -29,34 +29,31 @@ RSpec.describe "ホームから記録する", type: :system do
     expect(page).to have_content("あと 3 品")
   end
 
-  it "お気に入りに入れると記録画面の初期表示に出る" do
-    recipe = create(:recipe, recipe_book: book, name: "カルボナーラ")
+  # 手で育てる印はやめ、一度作れば「よく作る」に自動で並ぶようにした
+  it "一度作った料理は記録画面の初期表示（よく作る）に出る" do
+    create(:recipe, recipe_book: book, name: "カルボナーラ")
 
     sign_in_as(user)
 
-    # まず初期表示には出ない
+    # まだ作っていないので初期表示には出ない
     click_on "＋ 作った記録をつける"
     expect(page).not_to have_content("カルボナーラ")
 
-    # レシピ詳細で ☆ を押す
-    within("nav") { click_on "レシピ本" }
-    click_on "至高のパスタ"
-    click_on "カルボナーラ"
-    click_on "☆"
-
-    expect(page).to have_content("★")
-
-    # 初期表示に出るようになり、そこから記録できる
-    within("nav") { click_on "ホーム" }
-    click_on "＋ 作った記録をつける"
-    expect(page).to have_content("お気に入り")
-    expect(page).to have_content("カルボナーラ")
-
+    # 検索から1回記録する
+    fill_in "料理名で探す", with: "カルボ"
+    click_on "探す"
     click_on "カルボナーラ"
     choose "4"
     click_on "記録する"
 
     expect(page).to have_content("1 回作った")
+
+    # 以降は検索しなくても初期表示に出る
+    within("nav") { click_on "ホーム" }
+    click_on "＋ 作った記録をつける"
+
+    expect(page).to have_content("よく作る")
+    expect(page).to have_content("カルボナーラ")
   end
 
   it "登録済みの料理は検索から選んで記録できる" do

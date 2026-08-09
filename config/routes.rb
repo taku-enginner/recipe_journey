@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 
     resources :recipes, except: %i[ index new ] do
       resources :cooking_records, except: %i[ index show ]
+      resource :bookmark, only: %i[ create destroy ]
       resource :favorite, only: %i[ create destroy ]
     end
   end
