@@ -30,9 +30,10 @@ RSpec.describe "料理の旅", type: :system do
 
     expect(page).to have_content("0 / 4")
 
+    # 「まだ」の行は記録シートへ直行する。記録が0件のレシピ詳細には
+    # 料理名と本のタイトルしか無いので経由させない
     click_on "カルボナーラ"
-    expect(page).to have_content("まだ作っていません")
-    click_on "＋ 作った記録を追加"
+    expect(page).to have_content("作った記録をつける")
 
     choose "4"
     fill_in "感想", with: "少し塩味が強かった"

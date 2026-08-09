@@ -40,7 +40,8 @@
       </div>
     </div>
   <% else %>
-    <%= link_to recipe_book_recipe_path(book, recipe), class: "block" do %>
+    <%# 来た場所を渡す。詳細の「‹」がホームに戻るようにするため %>
+    <%= link_to recipe_book_recipe_path(book, recipe, from: "home"), class: "block" do %>
       <span class="grid h-[132px] place-items-center overflow-hidden bg-paper-200 text-[52px]">
         <% if latest&.image&.attached? %>
           <%= image_tag latest.image.variant(:thumb), class: "h-full w-full object-cover" %>

@@ -1,10 +1,19 @@
 <% content_for :title, "#{@recipe.name} を記録" %>
 
-<% content_for :header do %>
-  <div class="flex items-center gap-3">
-    <%= link_to "‹", recipe_book_recipe_path(@recipe_book, @recipe), class: "-ml-2.5 grid size-11 place-items-center text-2xl text-ink-200" %>
-    <h1 class="text-[17px] font-bold text-paper-50"><%= @recipe.name %> を記録</h1>
-  </div>
+<%# 入口は「記録の起点」と「レシピ詳細」の2つあるが、どちらから来ても
+    同じシート・同じ ✕ にする。入口の判定はしない。
+    今どの料理を記録中かはコンテキストチップで常に見せ、選び直しもできる %>
+<%= render layout: "shared/sheet",
+      locals: {
+        title: "作った記録をつける",
+        close_path: recipe_book_recipe_path(@recipe_book, @recipe),
+        subtitle: capture do %>
+          <%= link_to new_record_path, class: "flex items-center gap-2.5 rounded-xl bg-paper-200 px-3.5 py-2.5" do %>
+            <span class="shrink-0 text-[15px]"><%= dish_emoji(@recipe.name) %></span>
+            <span class="min-w-0 flex-1 truncate text-sm font-bold text-ink-900"><%= @recipe.name %></span>
+            <span class="shrink-0 text-xs font-bold text-tomato">変更</span>
+          <% end %>
+        <% end
+      } do %>
+  <%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>
 <% end %>
-
-<%= render "form", recipe_book: @recipe_book, recipe: @recipe, cooking_record: @cooking_record %>

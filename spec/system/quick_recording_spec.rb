@@ -66,7 +66,11 @@ RSpec.describe "ホームから記録する", type: :system do
     click_on "探す" # JS なしの環境では submit で絞り込む
     click_on "カルボナーラ"
 
-    expect(page).to have_content("カルボナーラ を記録")
+    # 入口が2つあることは見せない。どの入口から来ても同じシートで、
+    # 今どの料理を記録中かはコンテキストチップが示す
+    expect(page).to have_content("作った記録をつける")
+    expect(page).to have_content("カルボナーラ")
+    expect(page).to have_link("変更")
 
     choose "4"
     click_on "記録する"

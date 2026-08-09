@@ -1,10 +1,6 @@
 <% content_for :title, "レシピ本を追加" %>
 
-<% content_for :header do %>
-  <div class="flex items-center gap-3">
-    <%= link_to "‹", recipe_books_path, class: "-ml-2.5 grid size-11 place-items-center text-2xl text-ink-200" %>
-    <h1 class="text-[17px] font-bold text-paper-50">レシピ本を追加</h1>
-  </div>
+<%= render layout: "shared/sheet",
+      locals: { title: "レシピ本を追加", close_path: recipe_books_path } do %>
+  <%= render "form", recipe_book: @recipe_book %>
 <% end %>
-
-<%= render "form", recipe_book: @recipe_book %>

@@ -62,6 +62,14 @@ RSpec.describe "Bookmarks", type: :request do
         expect(response.body.index(recipe.name)).to be < response.body.index(cooked.name)
       end
 
+      # 記録が0件のレシピ詳細は料理名と本のタイトルしか無い。
+      # 通る意味がほとんど無いのに、記録するには必ず経由していた
+      it "「まだ」の行は記録シートへ直行する（レシピ詳細を経由しない）" do
+        get recipe_book_path(book)
+
+        expect(response.body).to include(new_recipe_book_recipe_cooking_record_path(book, recipe))
+      end
+
       it "🔖 のトグルは「まだ」の行にだけ置く" do
         cooked = create(:recipe, recipe_book: book, name: "作ったほう")
         create(:cooking_record, recipe: cooked)

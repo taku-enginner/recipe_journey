@@ -1,11 +1,9 @@
 <% content_for :title, "新しい料理を記録" %>
 
-<% content_for :header do %>
-  <div class="flex items-center gap-3">
-    <%= link_to "‹", new_record_path, class: "-ml-2.5 grid size-11 place-items-center text-2xl text-ink-200" %>
-    <h1 class="text-[17px] font-bold text-paper-50">作った記録をつける</h1>
-  </div>
-<% end %>
+<%# 新規登録なのでチップではなく、編集できる料理名の欄を置く
+    （検索した語が入った状態で開く） %>
+<%= render layout: "shared/sheet",
+      locals: { title: "新しい料理を記録", close_path: root_path } do %>
 
 <% if @recipe_books.none? %>
   <div class="rounded-2xl border-2 border-dashed border-paper-500 p-6 text-center">
@@ -53,4 +51,5 @@
     <%= form.submit "この内容で記録する",
           class: "mt-1 h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
   <% end %>
+<% end %>
 <% end %>

@@ -112,9 +112,11 @@
       </h2>
       <ul class="flex flex-col gap-1.5">
         <% @not_cooked_recipes.each do |recipe| %>
-          <%# 🔖 は行リンクの兄弟。中に入れると行リンクがタップを吸う %>
+          <%# 🔖 は行リンクの兄弟。中に入れると行リンクがタップを吸う。
+              行タップは記録シートへ直行する。記録が0件のレシピ詳細には料理名と
+              本のタイトルしか無く、通る意味がほとんどないのに必ず経由していた %>
           <li class="flex items-center gap-1 rounded-[10px] border border-paper-300 pr-1">
-            <%= link_to recipe_book_recipe_path(@recipe_book, recipe),
+            <%= link_to new_recipe_book_recipe_cooking_record_path(@recipe_book, recipe),
                   class: "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 py-2 pl-3.5" do %>
               <span class="text-sm text-paper-500">☐</span>
               <span class="min-w-0 flex-1 truncate text-[15px] text-ink-700"><%= recipe.name %></span>

@@ -1,79 +1,70 @@
 <% content_for :title, "作った記録をつける" %>
 
-<% content_for :header do %>
-  <div class="flex flex-col gap-3.5">
-    <div class="flex items-center gap-3">
-      <%= link_to "✕", root_path, class: "-ml-2.5 grid size-11 place-items-center text-lg text-ink-200",
-            aria: { label: "やめる" } %>
-      <h1 class="text-[17px] font-bold text-paper-50">どの料理を作った？</h1>
+<%= render layout: "shared/sheet",
+      locals: { title: "どの料理を作った？", close_path: root_path } do %>
+  <%# レシピ本が1冊も無いとフォームに入っても何もできない。ここで止める %>
+  <% unless @has_books %>
+    <div class="mt-2 flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-paper-500 p-6 text-center">
+      <p class="text-[40px]">📚</p>
+      <div class="flex flex-col gap-1.5">
+        <p class="text-base font-bold text-ink-900">まずレシピ本を1冊登録してください</p>
+        <p class="text-pretty text-[13px] leading-relaxed text-ink-700">
+          記録はレシピ本の中の1品として残ります。<br>
+          総品数は後からでかまいません。
+        </p>
+      </div>
+      <%= link_to "レシピ本を登録する", new_recipe_book_path,
+            class: "flex h-12 items-center rounded-full bg-tomato px-6 text-sm font-bold text-white" %>
     </div>
-
-    <% if @has_books %>
-      <%= form_with url: new_record_path, method: :get,
-            data: { turbo_frame: "dishes", controller: "search", action: "input->search#submit" } do |form| %>
-        <%= form.label :q, "料理名で探す", class: "sr-only" %>
-        <%= form.search_field :q, value: @query, autocomplete: "off", autofocus: true,
-              placeholder: "🔍 料理名で探す",
-              class: "h-[50px] w-full rounded-xl bg-paper-50 px-3.5 text-base text-ink-900 caret-tomato outline-none placeholder:text-paper-500" %>
-        <%= form.submit "探す", class: "sr-only" %>
-      <% end %>
+  <% else %>
+    <%= form_with url: new_record_path, method: :get, class: "mb-3",
+          data: { turbo_frame: "dishes", controller: "search", action: "input->search#submit" } do |form| %>
+      <%= form.label :q, "料理名で探す", class: "sr-only" %>
+      <%= form.search_field :q, value: @query, autocomplete: "off", autofocus: true,
+            placeholder: "🔍 料理名で探す",
+            class: "h-[50px] w-full rounded-xl border border-paper-400 bg-paper-100 px-3.5 text-base text-ink-900 caret-tomato outline-none placeholder:text-[#B5AC9B]" %>
+      <%= form.submit "探す", class: "sr-only" %>
     <% end %>
-  </div>
-<% end %>
 
-<%# レシピ本が1冊も無いとフォームに入っても何もできない。ここで止める %>
-<% unless @has_books %>
-  <div class="mt-2 flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-paper-500 p-6 text-center">
-    <p class="text-[40px]">📚</p>
-    <div class="flex flex-col gap-1.5">
-      <p class="text-base font-bold text-ink-900">まずレシピ本を1冊登録してください</p>
-      <p class="text-pretty text-[13px] leading-relaxed text-ink-700">
-        記録はレシピ本の中の1品として残ります。<br>
-        総品数は後からでかまいません。
-      </p>
-    </div>
-    <%= link_to "レシピ本を登録する", new_recipe_book_path,
-          class: "flex h-12 items-center rounded-full bg-tomato px-6 text-sm font-bold text-white" %>
-  </div>
-<% else %>
-  <%# books と同じ形。検索でこの中身だけ差し替え、中のリンクは外へ出す。
-      target が無いと、リンク先に dishes フレームが無くて Content missing になる %>
-  <%= turbo_frame_tag "dishes", target: "_top" do %>
-    <% if @query.present? %>
-      <% if @books_with_recipes.any? %>
-        <% @books_with_recipes.each do |book, recipes| %>
-          <section class="mb-4 flex flex-col gap-2">
-            <h2 class="text-[13px] font-bold text-ink-900"><%= book.title %></h2>
-            <%= render "quick_records/recipe_list", recipes: recipes %>
-          </section>
+    <%# books と同じ形。検索でこの中身だけ差し替え、中のリンクは外へ出す。
+        target が無いと、リンク先に dishes フレームが無くて Content missing になる %>
+    <%= turbo_frame_tag "dishes", target: "_top" do %>
+      <% if @query.present? %>
+        <% if @books_with_recipes.any? %>
+          <% @books_with_recipes.each do |book, recipes| %>
+            <section class="mb-4 flex flex-col gap-2">
+              <h2 class="text-[13px] font-bold text-ink-900"><%= book.title %></h2>
+              <%= render "quick_records/recipe_list", recipes: recipes %>
+            </section>
+          <% end %>
+        <% else %>
+          <div class="flex flex-col items-center gap-3 py-6 text-center">
+            <p class="text-3xl">🔍</p>
+            <p class="text-[15px] font-bold text-ink-900">「<%= @query %>」は見つかりませんでした</p>
+            <p class="text-pretty text-[13px] leading-relaxed text-ink-700">
+              まだ登録していない料理かもしれません。<br>
+              下から名前をそのまま登録して記録できます。
+            </p>
+          </div>
         <% end %>
+      <% elsif @frequent_recipes.any? %>
+        <section class="flex flex-col gap-2">
+          <h2 class="flex items-baseline gap-2">
+            <span class="text-[13px] font-bold text-ink-900">よく作る</span>
+            <span class="text-xs text-ink-400">作った回数の多い順</span>
+          </h2>
+          <%= render "quick_records/recipe_list", recipes: @frequent_recipes %>
+        </section>
       <% else %>
-        <div class="flex flex-col items-center gap-3 py-6 text-center">
-          <p class="text-3xl">🔍</p>
-          <p class="text-[15px] font-bold text-ink-900">「<%= @query %>」は見つかりませんでした</p>
-          <p class="text-pretty text-[13px] leading-relaxed text-ink-700">
-            まだ登録していない料理かもしれません。<br>
-            下から名前をそのまま登録して記録できます。
-          </p>
-        </div>
+        <p class="py-4 text-sm text-ink-400">
+          料理名を入力して探すか、下から新しく登録してください。
+        </p>
       <% end %>
-    <% elsif @frequent_recipes.any? %>
-      <section class="flex flex-col gap-2">
-        <h2 class="flex items-baseline gap-2">
-          <span class="text-[13px] font-bold text-ink-900">よく作る</span>
-          <span class="text-xs text-ink-400">作った回数の多い順</span>
-        </h2>
-        <%= render "quick_records/recipe_list", recipes: @frequent_recipes %>
-      </section>
-    <% else %>
-      <p class="py-4 text-sm text-ink-400">
-        料理名を入力して探すか、下から新しく登録してください。
-      </p>
-    <% end %>
 
-    <div class="mt-6 border-t border-paper-300 pt-3">
-      <%= link_to "＋ 新しい料理を登録して記録", new_record_dish_path(q: @query),
-            class: "flex h-[54px] items-center justify-center gap-2 rounded-xl border-2 border-dashed border-paper-500 text-base font-bold text-ink-700" %>
-    </div>
+      <div class="mt-6 border-t border-paper-300 pt-3">
+        <%= link_to "＋ 新しい料理を登録して記録", new_record_dish_path(q: @query),
+              class: "flex h-[54px] items-center justify-center gap-2 rounded-xl border-2 border-dashed border-paper-500 text-base font-bold text-ink-700" %>
+      </div>
+    <% end %>
   <% end %>
 <% end %>

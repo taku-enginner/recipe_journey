@@ -1,0 +1,36 @@
+<%# フロー画面（途中でやめられるもの）はシートとして見せる。
+    階層の移動は「‹」、フローの中断は「✕」と、記号を1対1にする。
+    全部「‹」にすると「やめられる」ことが伝わらないので、
+    記号を読む前に形で分かるよう、角丸とグラバーを付ける。
+
+    close_path … ✕ の行き先（このフローを始める前の場所）
+    subtitle   … 「今どの料理を記録中か」など、見出しの下に出す補足 %>
+<div class="-mx-5 -mt-4 flex min-h-dvh flex-col bg-ink-800">
+  <%# 上に少しだけ墨を見せて、下から出てきたものだと分かるようにする %>
+  <div class="h-5 shrink-0"></div>
+
+  <div class="flex flex-1 flex-col rounded-t-[26px] bg-paper-50">
+    <div class="flex shrink-0 justify-center pt-2.5" aria-hidden="true">
+      <span class="h-[5px] w-9 rounded-full bg-paper-400"></span>
+    </div>
+
+    <div class="flex shrink-0 flex-col gap-3 px-5 pt-3 pb-3">
+      <div class="flex items-center gap-3">
+        <h1 class="flex-1 text-lg font-bold text-ink-900"><%= title %></h1>
+        <%= link_to close_path,
+              class: "grid size-9 shrink-0 place-items-center rounded-full bg-[#F0E7D4] text-sm font-bold text-ink-700",
+              aria: { label: "やめる" } do %>
+          ✕
+        <% end %>
+      </div>
+
+      <% if local_assigns[:subtitle].present? %>
+        <%= subtitle %>
+      <% end %>
+    </div>
+
+    <div class="flex flex-1 flex-col px-5 pb-8">
+      <%= yield %>
+    </div>
+  </div>
+</div>

@@ -100,6 +100,27 @@ RSpec.describe "CookingRecords", type: :request do
       end
     end
 
+    describe "フロー画面はシートで見せる" do
+      # 階層の移動は「‹」、フローの中断は「✕」と記号を1対1にする。
+      # 全部「‹」にすると「やめられる」ことが伝わらない
+      it "記録フォームは ✕ で閉じられ、階層の ‹ は出さない" do
+        get new_recipe_book_recipe_cooking_record_path(book, recipe)
+
+        expect(response.body).to include("✕")
+        expect(response.body).to include("やめる")
+        expect(response.body).not_to include("＋ 作った記録を追加")
+      end
+
+      it "入口によらず同じ見出しで、今どの料理かはチップが示す" do
+        get new_recipe_book_recipe_cooking_record_path(book, recipe)
+
+        expect(response.body).to include("作った記録をつける")
+        expect(response.body).to include(recipe.name)
+        # 選び直しは新しい画面ではなく記録の起点へ戻す
+        expect(response.body).to include(new_record_path)
+      end
+    end
+
     describe "本の詳細での分割表示" do
       it "まだ / 作った に分かれる" do
         cooked = create(:recipe, recipe_book: book, name: "ボロネーゼ")

@@ -53,6 +53,29 @@ RSpec.describe "Recipes", type: :request do
         expect(response.body).to include("カルボナーラ")
       end
 
+      describe "「‹」の行き先" do
+        # 本の詳細に固定していると、ホームのカルーセルから入った人が
+        # 見たことのない画面に「戻る」ことになる
+        it "既定は本の詳細" do
+          get recipe_book_recipe_path(book, recipe)
+
+          expect(response.body).to include("本の詳細")
+          expect(response.body).to include(recipe_book_path(book))
+        end
+
+        it "ホームから来たならホームに戻す" do
+          get recipe_book_recipe_path(book, recipe, from: "home")
+
+          expect(response.body).to include(">ホーム</span>")
+        end
+
+        it "知らない値は既定に倒す" do
+          get recipe_book_recipe_path(book, recipe, from: "どこか")
+
+          expect(response.body).to include("本の詳細")
+        end
+      end
+
       it "編集フォームが開ける" do
         get edit_recipe_book_recipe_path(book, recipe)
 
