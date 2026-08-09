@@ -68,6 +68,14 @@ RSpec.describe "QuickRecords", type: :request do
         expect(response.body).not_to include("他人のレシピ")
       end
 
+      # 記録フォームには dishes フレームが無いので、target を外さないと
+      # レシピをタップした瞬間に Turbo が「Content missing」を出す
+      it "一覧のフレームから記録フォームへはフレームの外に出る" do
+        get new_record_path
+
+        expect(response.body).to match(/<turbo-frame[^>]*id="dishes"[^>]*target="_top"/)
+      end
+
       describe "よく作る（検索していないときの初期表示）" do
         it "作った回数の多い順に並ぶ" do
           many = create(:recipe, recipe_book: book, name: "よく作るほう")

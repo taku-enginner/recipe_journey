@@ -36,7 +36,9 @@
           class: "flex h-12 items-center rounded-full bg-tomato px-6 text-sm font-bold text-white" %>
   </div>
 <% else %>
-  <%= turbo_frame_tag "dishes" do %>
+  <%# books と同じ形。検索でこの中身だけ差し替え、中のリンクは外へ出す。
+      target が無いと、リンク先に dishes フレームが無くて Content missing になる %>
+  <%= turbo_frame_tag "dishes", target: "_top" do %>
     <% if @query.present? %>
       <% if @books_with_recipes.any? %>
         <% @books_with_recipes.each do |book, recipes| %>
@@ -71,7 +73,6 @@
 
     <div class="mt-6 border-t border-paper-300 pt-3">
       <%= link_to "＋ 新しい料理を登録して記録", new_record_dish_path(q: @query),
-            data: { turbo_frame: "_top" },
             class: "flex h-[54px] items-center justify-center gap-2 rounded-xl border-2 border-dashed border-paper-500 text-base font-bold text-ink-700" %>
     </div>
   <% end %>
