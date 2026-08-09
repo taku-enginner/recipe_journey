@@ -36,14 +36,14 @@
       <% end %>
 
       <main class="flex-1 px-5 <%= content_for?(:header) ? "pt-4" : "pt-6" %> <%= Current.user ? "pb-28" : "pb-10" %>">
-        <%# 出し入れは flash_message? と揃える。ここを増やすときは helper も直すこと %>
+        <%# お知らせとエラーは同じ形の別色。出し入れは flash_message? と揃える %>
         <% if notice.present? %>
-          <p class="mb-4 rounded-xl bg-olive-100 px-4 py-3 text-sm font-bold text-olive" role="status">
-            <%= notice %>
+          <p class="mb-4 flex items-center gap-2.5 rounded-xl border border-[#E3D3AE] bg-paper-200 px-3.5 py-3 text-[13px] leading-relaxed text-yolk-900" role="status">
+            <span class="shrink-0 text-[15px]">🚩</span><%= notice %>
           </p>
         <% end %>
         <% if alert.present? %>
-          <p class="mb-4 rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900" role="alert">
+          <p class="mb-4 rounded-xl border border-tomato-200 bg-tomato-50 px-3.5 py-3 text-[13px] leading-relaxed text-tomato-900" role="alert">
             <%= alert %>
           </p>
         <% end %>
