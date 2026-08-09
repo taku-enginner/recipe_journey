@@ -43,7 +43,11 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
 
       expect(find("#cooking_record_cooked_at", visible: false).value).to eq(other.to_s)
       expect(find("button[data-date-choice-value-param='#{Date.current}']")[:class]).not_to include("bg-ink-800")
-      expect(find("[data-date-choice-target='pickerButton']")[:class]).to include("bg-ink-800")
+
+      picker = find("[data-date-choice-target='pickerButton']")
+      expect(picker[:class]).to include("bg-ink-800")
+      # 📅 のままだと何日を選んだのか分からないので、日付を出す
+      expect(picker).to have_text("#{other.month}/#{other.day}")
     end
   end
 

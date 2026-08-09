@@ -8,9 +8,12 @@
   // ブラウザ関連の環境変数は compose.yaml 側に置いてある
   // （docker compose exec から流したときも効くように）
 
+  // gh / node / Claude Code は Dockerfile で入れている（features を使うと
+  // 素の docker compose では入らないため）
+
   "forwardPorts": [ 3000 ],
 
-  "postCreateCommand": "bin/setup --skip-server",
+  "postCreateCommand": "bin/setup --skip-server && .devcontainer/setup-claude",
 
   "customizations": {
     "vscode": {
