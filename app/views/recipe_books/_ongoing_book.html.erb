@@ -20,9 +20,9 @@
           <%= book.achievement_rate %><span class="text-[11px]">%</span>
         </span>
       </span>
-      <span class="block h-1.5 overflow-hidden rounded bg-track">
-        <span class="block h-full bg-tomato" style="width: <%= [ book.achievement_rate, 100 ].min %>%"></span>
-      </span>
+      <%# カードの中は幅が狭いので、ホームより1段小さいマスにする %>
+      <%= render "recipe_books/progress_cells", recipe_book: book,
+            size: book.total_recipes_count > 60 ? 6 : 9 %>
     <% else %>
       <span class="mt-auto flex items-baseline justify-between">
         <span class="text-[11px] text-ink-400"><%= cooked %> 品 作った</span>

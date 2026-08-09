@@ -21,7 +21,8 @@
       </div>
 
       <div class="flex w-full flex-col gap-3.5 rounded-2xl border border-yolk/45 bg-paper-50/5 p-4">
-        <%= render "recipe_books/progress_cells", recipe_book: @recipe_book, filled_color: "bg-yolk" %>
+        <%= render "recipe_books/progress_cells", recipe_book: @recipe_book, size: 13,
+              filled_color: "bg-yolk" %>
 
         <div class="flex items-baseline justify-between border-t border-dashed border-yolk/40 pt-3">
           <p class="flex items-baseline gap-1">

@@ -32,9 +32,10 @@
       <p class="text-pretty text-[13px] leading-loose text-ink-700">
         本ごとに達成率が出ます。作るたびにマスが増えるだけなので、数字が下がることはありません。
       </p>
-      <div class="mt-2 grid grid-cols-10 gap-1" aria-hidden="true">
-        <% 30.times do |i| %>
-          <span class="aspect-square w-full rounded-[2px] <%= i < 14 ? "bg-tomato" : "bg-track" %>"></span>
+      <%# 1マス=1品。52品の本を14品まで作ったところ %>
+      <div class="mt-2 grid" style="gap:2px; grid-template-columns:repeat(auto-fill,9px)" aria-hidden="true">
+        <% 52.times do |i| %>
+          <span class="size-[9px] rounded-[2px] <%= i < 14 ? "bg-tomato" : "bg-track" %>"></span>
         <% end %>
       </div>
     </div>

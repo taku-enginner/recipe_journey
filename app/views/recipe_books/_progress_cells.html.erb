@@ -1,24 +1,38 @@
-<%# 進捗のマス目。分母がある本は 30 マスに正規化し、無い本はスタンプ台紙として
-    作った品数ぶんだけ埋め、末尾に破線のマスで「まだ続く」ことを示す。
-    濃色の帯の上に置くときは filled_color と dashed_color を渡す。 %>
+<%# 進捗のマス目。1マス = 1品。分母がある本は総数ぶんのマスを並べて
+    作った数だけ塗り、分母が無い本はスタンプ台紙として作った品数ぶんだけ埋め、
+    末尾に破線のマスで「まだ続く」ことを示す。
+    列数は auto-fill に任せる（幅が変わっても1マスの大きさは変わらない）。
+    濃色の帯の上に置くときは filled_color / empty_color / dashed_color を渡す。 %>
 <% filled_color = local_assigns.fetch(:filled_color, "bg-tomato") %>
+<% empty_color  = local_assigns.fetch(:empty_color, "bg-track") %>
 <% dashed_color = local_assigns.fetch(:dashed_color, "border-paper-400") %>
-<% gap = local_assigns.fetch(:gap, "gap-[5px]") %>
-<% radius = local_assigns.fetch(:radius, "rounded-[3px]") %>
 
-<div class="grid grid-cols-10 <%= gap %>">
-  <% if recipe_book.progress_available? %>
-    <% filled, empty = progress_cells(recipe_book) %>
-    <% filled.times do %>
-      <span class="aspect-square w-full <%= radius %> <%= filled_color %>"></span>
-    <% end %>
-    <% empty.times do %>
-      <span class="aspect-square w-full <%= radius %> bg-track"></span>
-    <% end %>
-  <% else %>
-    <% stamp_cells(recipe_book).times do %>
-      <span class="aspect-square w-full <%= radius %> <%= filled_color %>"></span>
-    <% end %>
-    <span class="aspect-square w-full <%= radius %> border border-dashed <%= dashed_color %>"></span>
+<% if recipe_book.progress_available? %>
+  <% filled, empty = progress_cells(recipe_book) %>
+  <% size = local_assigns.fetch(:size, progress_cell_size(filled + empty)) %>
+<% else %>
+  <% filled = stamp_cells(recipe_book) %>
+  <% empty = 0 %>
+  <% size = local_assigns.fetch(:size, progress_cell_size(filled)) %>
+<% end %>
+<% gap = local_assigns.fetch(:gap, size > 9 ? 3 : 2) %>
+<% radius = size > 6 ? "rounded-[2px]" : "rounded-[1px]" %>
+<% box = "width:#{size}px;height:#{size}px" %>
+
+<%# gap とマスの大きさは動的なので style に置く（動的なクラス名は
+    Tailwind の走査に引っかからず、そのクラスが生成されない） %>
+<%# span にしてあるのは、カードの中（a > span の下）にも置けるようにするため。
+    display:grid が効くので見た目は div と同じ %>
+<span class="grid"
+      style="gap:<%= gap %>px; grid-template-columns:repeat(auto-fill,<%= size %>px)"
+      aria-hidden="true">
+  <% filled.times do %>
+    <span class="<%= radius %> <%= filled_color %>" style="<%= box %>"></span>
   <% end %>
-</div>
+  <% empty.times do %>
+    <span class="<%= radius %> <%= empty_color %>" style="<%= box %>"></span>
+  <% end %>
+  <% unless recipe_book.progress_available? %>
+    <span class="<%= radius %> border border-dashed <%= dashed_color %>" style="<%= box %>"></span>
+  <% end %>
+</span>

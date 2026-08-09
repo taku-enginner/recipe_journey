@@ -69,7 +69,7 @@
             <% end %>
           </span>
 
-          <%= render "recipe_books/progress_cells", recipe_book: book, gap: "gap-1", radius: "rounded-[2px]" %>
+          <%= render "recipe_books/progress_cells", recipe_book: book, size: 9 %>
         <% end %>
       <% end %>
     <% end %>
@@ -90,12 +90,12 @@
     <% end %>
   </section>
 <% else %>
-  <%# 登録直後。埋めるべきマスを薄く見せて、1皿目を促す %>
+  <%# 登録直後。本がまだ無いので総数もない。マス目は並べず、1マス=1品だけ予告する %>
   <div class="mt-4 flex flex-col items-center gap-4 text-center">
-    <div class="grid w-full grid-cols-10 gap-[5px] opacity-40" aria-hidden="true">
-      <% 30.times do %>
-        <span class="aspect-square w-full rounded-[3px] bg-track"></span>
-      <% end %>
+    <div class="flex items-center gap-[3px] opacity-40" aria-hidden="true">
+      <span class="size-[13px] rounded-[2px] bg-tomato"></span>
+      <span class="size-[13px] rounded-[2px] border border-dashed border-[#DDCFAC]"></span>
+      <span class="size-[13px] rounded-[2px] border border-dashed border-[#DDCFAC]"></span>
     </div>
 
     <p class="text-base font-bold text-ink-900">まだ1皿も記録がありません</p>

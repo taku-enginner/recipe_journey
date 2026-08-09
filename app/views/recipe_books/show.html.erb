@@ -43,15 +43,14 @@
               <% end %>
             </p>
           </div>
-          <div class="h-2 overflow-hidden rounded bg-paper-50/20">
-            <div class="h-full bg-yolk" style="width: <%= [ @recipe_book.achievement_rate, 100 ].min %>%"></div>
-          </div>
+          <%= render "recipe_books/progress_cells", recipe_book: @recipe_book, size: 13,
+                filled_color: "bg-yolk", empty_color: "bg-paper-50/20" %>
         <% else %>
           <p class="mt-auto flex items-baseline gap-1.5">
             <span class="text-3xl leading-[0.9] font-black text-yolk"><%= cooked %></span>
             <span class="text-[13px] font-bold text-ink-200">品 作った</span>
           </p>
-          <%= render "recipe_books/progress_cells", recipe_book: @recipe_book,
+          <%= render "recipe_books/progress_cells", recipe_book: @recipe_book, size: 13,
                 filled_color: "bg-yolk", dashed_color: "border-[#6E6A50]" %>
         <% end %>
       </div>
