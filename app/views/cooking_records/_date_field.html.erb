@@ -22,8 +22,9 @@
            data-action="click->date-choice#openPicker">
       <%# 選ばれている日付をここに出す。プリセット（今日・昨日）のときは 📅 のまま %>
       <span class="text-[17px]" data-date-choice-target="pickerLabel"><%= "📅" %></span>
+      <%# 透明でも iOS はフォーカス時に 16px 未満だと拡大するので、text-base を明示する %>
       <%= date_field_tag :cooked_at_picker, nil, max: Date.current,
-            class: "absolute inset-0 h-full w-full cursor-pointer opacity-0",
+            class: "absolute inset-0 h-full w-full cursor-pointer text-base opacity-0",
             aria: { label: "ほかの日を選ぶ" },
             data: { date_choice_target: "picker", action: "change->date-choice#pick" } %>
     </label>

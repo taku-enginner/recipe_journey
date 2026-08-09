@@ -32,7 +32,7 @@
       <div class="relative">
         <%= form.collection_select :recipe_book_id, @recipe_books, :id, :title,
               { include_blank: "選択してください" },
-              class: "h-[50px] w-full appearance-none rounded-xl border border-paper-400 bg-paper-100 pl-11 pr-9 text-[15px] font-bold text-ink-900 outline-none" %>
+              class: "h-[50px] w-full appearance-none rounded-xl border border-paper-400 bg-paper-100 pl-11 pr-9 text-base font-bold text-ink-900 outline-none" %>
         <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[17px]">📗</span>
         <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-400">▾</span>
       </div>
