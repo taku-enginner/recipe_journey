@@ -61,7 +61,20 @@
       <%= turbo_frame_tag "sheet", target: "_top" %>
     <% end %>
 
+    <%# 確認ダイアログの代わりに使う帯。破棄した / 送信に失敗した を伝えて、
+        その場でやり直せるようにする。8秒で消える %>
+    <div hidden data-controller="band"
+         class="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-md items-center justify-between gap-3
+                border-t border-ink-700 bg-ink-800 px-5 py-3.5
+                pb-[calc(env(safe-area-inset-bottom)+0.875rem)]"
+         role="status">
+      <span class="text-sm text-paper-50" data-band-target="message"></span>
+      <button type="button" hidden data-band-target="action" data-action="band#run"
+              class="-my-2 shrink-0 px-2 py-2 text-sm font-bold text-yolk"></button>
+    </div>
+
     <% if Current.user %>
+      <%# ホーム画面から起動すると下端の余白が変わる %>
       <nav class="fixed inset-x-0 bottom-0 border-t border-paper-300 bg-paper-100 pb-[env(safe-area-inset-bottom)]">
         <div class="relative mx-auto flex h-[88px] max-w-md items-start justify-between px-8 pt-3">
           <%= link_to root_path, class: "flex h-14 w-20 flex-col items-center justify-start gap-1" do %>

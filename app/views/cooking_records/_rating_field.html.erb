@@ -8,7 +8,7 @@
       <%= form.radio_button :rating, n, required: true,
             class: "sr-only", data: { rating_target: "input" } %>
       <%= form.label :rating, value: n,
-            class: "grid size-12 cursor-pointer place-items-center text-[36px] leading-none text-paper-400",
+            class: "grid size-12 cursor-pointer place-items-center text-[36px] leading-none text-paper-400 transition-transform duration-75 select-none active:scale-90",
             data: { rating_target: "star", action: "click->rating#select" } do %>
         ★<span class="sr-only"><%= n %></span>
       <% end %>

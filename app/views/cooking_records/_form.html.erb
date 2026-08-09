@@ -1,7 +1,7 @@
 <%# 記録し終わったらシートを閉じてレシピ詳細に着地する。
     フレームの target 任せにせず、送信先を明示する %>
 <%= form_with model: [ recipe_book, recipe, cooking_record ],
-      data: { turbo_frame: "_top" },
+      data: { turbo_frame: "_top", sheet_target: "form" },
       class: "flex flex-col gap-3.5" do |form| %>
   <% if cooking_record.errors.any? %>
     <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
@@ -23,5 +23,6 @@
   <% end %>
 
   <%= form.submit cooking_record.persisted? ? "更新する" : "この内容で記録する",
+        data: { turbo_submits_with: "記録しています…" },
         class: "mt-1 h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 <% end %>

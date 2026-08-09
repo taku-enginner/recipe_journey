@@ -12,17 +12,23 @@
 <% content_for :sheet_present, "1" %>
 
 <%= turbo_frame_tag "sheet", target: "_top" do %>
-  <div class="fixed inset-0 z-40 flex flex-col justify-end bg-ink-900/40">
+  <%# ✕ だけが出口なのは窮屈なので、背景・グラバー・Escape でも閉じる。
+      入力済みでも確認は挟まず、閉じたあとに「破棄しました / 戻す」の帯で受ける %>
+  <div data-controller="sheet"
+       data-action="click->sheet#close keydown.esc@document->sheet#dismiss"
+       class="fixed inset-0 z-40 flex flex-col justify-end bg-ink-900/40">
     <%# キーボードが出ても ✕ が画面内に残るように高さを抑える %>
     <div class="mx-auto flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[26px] bg-paper-50">
-      <div class="flex shrink-0 justify-center pt-2.5" aria-hidden="true">
+      <%# 引けない飾りを置いておくのは嘘なので、せめてタップで閉じる %>
+      <button type="button" data-action="sheet#dismiss" aria-label="閉じる"
+              class="flex h-11 w-full shrink-0 items-center justify-center">
         <span class="h-[5px] w-9 rounded-full bg-paper-400"></span>
-      </div>
+      </button>
 
-      <div class="flex shrink-0 flex-col gap-3 px-5 pt-3 pb-3">
+      <div class="flex shrink-0 flex-col gap-3 px-5 pb-3">
         <div class="flex items-center gap-3">
           <h1 class="flex-1 text-lg font-bold text-ink-900"><%= title %></h1>
-          <%= link_to close_path,
+          <%= link_to close_path, data: { sheet_target: "closeLink" },
                 class: "grid size-9 shrink-0 place-items-center rounded-full bg-[#F0E7D4] text-sm font-bold text-ink-700",
                 aria: { label: "やめる" } do %>
             ✕
@@ -34,7 +40,8 @@
         <% end %>
       </div>
 
-      <div class="flex flex-1 flex-col overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <%# シート内のスクロールを背景に伝播させない %>
+      <div class="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
         <%= yield %>
       </div>
     </div>

@@ -6,7 +6,8 @@
 <%= turbo_stream.replace "home_counts" do %>
   <%= render "home/counts",
         dishes_this_month: Current.user.dishes_this_month,
-        dishes_total: Current.user.dishes_total %>
+        dishes_total: Current.user.dishes_total,
+        bumped: true %>
 <% end %>
 
 <%= turbo_stream.replace dom_id(@recipe_book, :progress) do %>

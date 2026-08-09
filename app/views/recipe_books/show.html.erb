@@ -84,6 +84,7 @@
           <div class="relative flex-1">
             <%= form.label :total_recipes_count, "総品数", class: "sr-only" %>
             <%= form.number_field :total_recipes_count, min: 1, inputmode: "numeric", required: true,
+                  enterkeyhint: "done",
                   class: "h-14 w-full rounded-xl bg-paper-50 pl-4 pr-10 text-2xl font-black text-ink-900 caret-tomato outline-none" %>
             <span class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-sm text-ink-400">品</span>
           </div>
@@ -99,6 +100,7 @@
     <span class="text-[15px] font-black text-tomato">＋</span>
     <%= form.label :name, "レシピ名", class: "sr-only" %>
     <%= form.text_field :name, required: true, placeholder: "レシピ名を入力して追加",
+          enterkeyhint: "done", autocapitalize: "off",
           class: "w-full bg-transparent text-base text-ink-900 placeholder:text-ink-300 outline-none" %>
     <%= form.submit "追加", class: "shrink-0 text-sm font-bold text-tomato" %>
   <% end %>

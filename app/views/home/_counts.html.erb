@@ -1,10 +1,14 @@
 <%# 1タップ記録のあと Turbo Stream でここだけ差し替える。
     ページ全体を描き直すとスクロール位置が飛んで、記録した実感が消える %>
+<%# 数字を差し替えるだけだと変わったことに気づかないので、一瞬だけ大きくする。
+    最初の描画では動かさない（記録したときだけ意味がある） %>
+<% bumped = local_assigns.fetch(:bumped, false) %>
+
 <div id="home_counts" class="flex items-end gap-5">
   <div>
     <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">今月</p>
     <p class="flex items-baseline gap-1">
-      <span class="text-[52px] font-black leading-none text-yolk"><%= dishes_this_month %></span>
+      <span class="origin-left text-[52px] font-black leading-none text-yolk <%= "bump" if bumped %>"><%= dishes_this_month %></span>
       <span class="text-[15px] font-bold text-ink-200">皿</span>
     </p>
   </div>

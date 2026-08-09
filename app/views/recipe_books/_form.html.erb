@@ -1,21 +1,23 @@
 <%# 保存し終わったらシートを閉じて本の詳細に着地する %>
-<%= form_with model: recipe_book, data: { turbo_frame: "_top" },
+<%= form_with model: recipe_book, data: { turbo_frame: "_top", sheet_target: "form" },
       class: "flex flex-col gap-4" do |form| %>
   <%= render "shared/errors", record: recipe_book %>
 
   <div class="flex flex-col gap-1.5">
     <%= required_label form, :title, "タイトル" %>
-    <%= form.text_field :title, required: true, autofocus: true, class: field_class %>
+    <%= form.text_field :title, required: true, autofocus: true,
+          enterkeyhint: "done", autocapitalize: "off", class: field_class %>
   </div>
 
   <div class="flex flex-col gap-1.5">
     <%= optional_label form, :author, "著者" %>
-    <%= form.text_field :author, class: field_class %>
+    <%= form.text_field :author, enterkeyhint: "done", autocapitalize: "off", class: field_class %>
   </div>
 
   <div class="flex flex-col gap-1.5">
     <%= optional_label form, :total_recipes_count, "全レシピ数" %>
-    <%= form.number_field :total_recipes_count, min: 1, inputmode: "numeric", class: field_class %>
+    <%= form.number_field :total_recipes_count, min: 1, inputmode: "numeric",
+          enterkeyhint: "done", class: field_class %>
     <p class="text-xs text-ink-400">入力すると達成率が出ます。あとから入れてもかまいません。</p>
   </div>
 
@@ -24,5 +26,7 @@
     <%= render "shared/image_field", form: form, attribute: :cover_image, attached: recipe_book.cover_image %>
   </div>
 
-  <%= form.submit recipe_book.persisted? ? "更新する" : "旅を始める", class: "mt-1.5 #{submit_class}" %>
+  <%= form.submit recipe_book.persisted? ? "更新する" : "旅を始める",
+        data: { turbo_submits_with: "保存しています…" },
+        class: "mt-1.5 #{submit_class}" %>
 <% end %>

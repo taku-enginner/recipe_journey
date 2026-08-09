@@ -13,7 +13,7 @@
   </div>
 <% else %>
   <%= form_with model: @cooking_record, url: records_path,
-        data: { turbo_frame: "_top" },
+        data: { turbo_frame: "_top", sheet_target: "form" },
         class: "flex flex-col gap-3.5" do |form| %>
     <% if @cooking_record.errors.any? %>
       <div class="rounded-xl bg-tomato-50 px-4 py-3 text-sm font-bold text-tomato-900">
@@ -43,6 +43,7 @@
         料理名 <span class="text-tomato">＊</span>
       <% end %>
       <%= form.text_field :recipe_name, required: true, autofocus: true,
+            enterkeyhint: "done", autocapitalize: "off",
             class: "h-[50px] rounded-xl border-2 border-tomato bg-paper-100 px-3.5 text-[17px] font-bold text-ink-900 caret-tomato outline-none" %>
     </div>
 
@@ -51,6 +52,7 @@
     <%= render "cooking_records/optional_fields", form: form, cooking_record: @cooking_record %>
 
     <%= form.submit "この内容で記録する",
+          data: { turbo_submits_with: "記録しています…" },
           class: "mt-1 h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
   <% end %>
 <% end %>

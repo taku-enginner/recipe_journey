@@ -65,6 +65,53 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
       expect(page).to have_no_content("どの料理を作った？")
       expect(page).to have_current_path(root_path)
     end
+
+    it "背景を押しても閉じる" do
+      click_on "＋ 作った記録をつける"
+      expect(page).to have_content("どの料理を作った？")
+
+      # シートの外側（覆っている面）そのものを押す
+      execute_script(<<~JS)
+        const overlay = document.querySelector("[data-controller='sheet']");
+        overlay.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      JS
+
+      expect(page).to have_current_path(root_path)
+    end
+
+    it "グラバーを押しても閉じる" do
+      click_on "＋ 作った記録をつける"
+
+      find("button[aria-label='閉じる']").click
+
+      expect(page).to have_current_path(root_path)
+    end
+
+    it "開いている間は背後をスクロールさせない" do
+      expect(page.evaluate_script("document.body.style.overflow")).to eq("")
+
+      click_on "＋ 作った記録をつける"
+      expect(page).to have_content("どの料理を作った？")
+
+      expect(page.evaluate_script("document.body.style.overflow")).to eq("hidden")
+    end
+
+    it "入力済みで閉じても確認は出さず、破棄の帯から戻せる" do
+      click_on "＋ 作った記録をつける"
+      click_on "＋ 新しい料理を登録して記録"
+      fill_in "料理名", with: "ボンゴレ"
+
+      find("button[aria-label='閉じる']").click
+
+      # 確認ダイアログは挟まない。閉じたあとに帯で受ける
+      expect(page).to have_current_path(root_path)
+      expect(page).to have_content("破棄しました")
+
+      click_on "戻す"
+
+      # 閉じる直前の入力ごと開き直す
+      expect(page).to have_field("料理名", with: "ボンゴレ")
+    end
   end
 
   describe "★の評価" do
@@ -105,6 +152,38 @@ RSpec.describe "JavaScript の挙動", type: :system, js: true do
 
       expect(page).to have_content("カルボナーラ")
       expect(page).to have_no_content("ペペロンチーノ")
+    end
+  end
+
+  describe "送信の失敗" do
+    it "握りつぶさず帯で伝えて、そのまま再送できる" do
+      recipe = create(:recipe, recipe_book: book, name: "パスタ0")
+      create(:cooking_record, recipe: recipe)
+      visit root_path
+
+      # 電波が悪い場所を再現する。1回目だけ失敗させる
+      execute_script(<<~JS)
+        window.originalFetch = window.fetch
+        window.failOnce = true
+        window.fetch = (...args) => {
+          if (window.failOnce) { window.failOnce = false; return Promise.reject(new Error("offline")) }
+          return window.originalFetch(...args)
+        }
+      JS
+
+      before_count = CookingRecord.count
+
+      within("#quick_record_recipe_#{recipe.id}") do
+        find("button[name='cooking_record[rating]'][value='4']").click
+      end
+
+      expect(page).to have_content("記録できませんでした")
+      expect(CookingRecord.count).to eq(before_count)
+
+      click_on "もう一度"
+
+      expect(page).to have_content("記録しました")
+      expect(CookingRecord.count).to eq(before_count + 1)
     end
   end
 

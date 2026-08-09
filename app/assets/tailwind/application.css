@@ -3,6 +3,28 @@
 /* ホーム画面に追加済みで開いている人には、追加手順を出さない */
 @custom-variant standalone (@media (display-mode: standalone));
 
+@layer base {
+  body {
+    /* ダブルタップズームの待ち時間（約300ms）を消す。
+       ★を押した手応えに直結するので、1タップ記録では効きが大きい */
+    touch-action: manipulation;
+    /* 連打したときに出る青いハイライトを止める */
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* 数字が差し替わったことに気づけるよう、一瞬だけ大きくする。
+   動きを減らす設定の人には出さない */
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bump { animation: bump 0.32s ease-out; }
+}
+
 @theme {
   --font-sans: "Zen Maru Gothic", ui-sans-serif, system-ui, sans-serif;
 
