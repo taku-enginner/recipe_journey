@@ -215,7 +215,7 @@ RSpec.describe "QuickRecords", type: :request do
       end
 
       it "写真も一緒に添付できる" do
-        file = Rack::Test::UploadedFile.new(Rails.root.join("public/icon.png"), "image/png")
+        file = Rack::Test::UploadedFile.new(file_fixture("dish.png"), "image/png")
 
         post records_path, params: { cooking_record: {
           recipe_book_id: book.id, recipe_name: "ボンゴレ",

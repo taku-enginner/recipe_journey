@@ -69,9 +69,7 @@ RSpec.describe "CookingRecords", type: :request do
       end
 
       it "写真を添付できる" do
-        file = Rack::Test::UploadedFile.new(
-          Rails.root.join("public/icon.png"), "image/png"
-        )
+        file = Rack::Test::UploadedFile.new(file_fixture("dish.png"), "image/png")
 
         post recipe_book_recipe_cooking_records_path(book, recipe),
              params: { cooking_record: { cooked_at: Date.current, rating: 5, image: file } }
