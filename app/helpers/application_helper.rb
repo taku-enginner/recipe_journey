@@ -3,6 +3,12 @@ module ApplicationHelper
   FIELD_CLASS = "h-[52px] w-full rounded-xl border border-paper-400 bg-paper-100 px-3.5 text-base text-ink-900 outline-none".freeze
   SUBMIT_CLASS = "h-[58px] w-full rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px".freeze
 
+  # フラッシュは main の先頭に流れるので、ヘッダー帯に被せる要素は
+  # これが真のあいだ被せるのをやめる（メッセージを覆ってしまうため）
+  def flash_message?
+    notice.present? || alert.present?
+  end
+
   # 任意項目が混在するフォームで、必須の欄に ＊ を付ける
   def required_label(form, attribute, text)
     form.label attribute, class: LABEL_CLASS do

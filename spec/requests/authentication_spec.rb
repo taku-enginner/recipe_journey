@@ -20,7 +20,6 @@ RSpec.describe "Authentication", type: :request do
       follow_redirect!
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("今月")
-      expect(response.body).to include("累計")
     end
 
     it "誤ったパスワードならログイン画面に戻される" do

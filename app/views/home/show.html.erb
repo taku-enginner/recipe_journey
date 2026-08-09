@@ -15,25 +15,29 @@
           <span class="text-[15px] font-bold text-ink-200">皿</span>
         </p>
       </div>
-      <div class="pb-2">
-        <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">累計</p>
-        <p class="flex items-baseline gap-1">
-          <span class="text-[26px] font-black leading-tight text-paper-50"><%= @dishes_total %></span>
-          <span class="text-[13px] font-bold text-ink-200">皿</span>
-        </p>
-      </div>
+      <%# 1皿も記録が無いうちは 0 が2つ並ぶだけなので、累計は出さない %>
+      <% if @dishes_total.positive? %>
+        <div class="pb-2">
+          <p class="text-[11px] font-bold tracking-[0.1em] text-ink-300">累計</p>
+          <p class="flex items-baseline gap-1">
+            <span class="text-[26px] font-black leading-tight text-paper-50"><%= @dishes_total %></span>
+            <span class="text-[13px] font-bold text-ink-200">皿</span>
+          </p>
+        </div>
+      <% end %>
     </div>
   </div>
 <% end %>
 
-<%# 最重要導線。ヘッダー帯に半分かぶせる %>
+<%# 最重要導線。ヘッダー帯に半分かぶせる。
+    ただしフラッシュが出ているときに被せるとメッセージを覆うので、そのときは落とす %>
 <%= link_to "＋ 作った記録をつける", new_record_path,
-      class: "-mt-10 mb-4 flex h-[62px] items-center justify-center gap-2 rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
+      class: "#{"-mt-10" unless flash_message?} mb-4 flex h-[62px] items-center justify-center gap-2 rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 
-<section class="flex flex-col gap-3">
-  <h2 class="text-sm font-bold text-ink-900">旅の進捗</h2>
+<% if @recipe_books.any? %>
+  <section class="flex flex-col gap-3">
+    <h2 class="text-sm font-bold text-ink-900">旅の進捗</h2>
 
-  <% if @recipe_books.any? %>
     <% @recipe_books.each do |book| %>
       <% if book.completed? %>
         <%= link_to book, class: "flex items-center justify-between gap-3 rounded-2xl bg-yolk p-4" do %>
@@ -82,14 +86,26 @@
         <% end %>
       <% end %>
     <% end %>
-  <% else %>
-    <div class="rounded-2xl border-2 border-dashed border-paper-500 p-6 text-center">
-      <p class="text-sm text-ink-400">まだレシピ本がありません。</p>
-      <%= link_to "レシピ本を追加", new_recipe_book_path,
-            class: "mt-4 inline-block rounded-full bg-tomato px-5 py-2.5 text-sm font-bold text-white" %>
+  </section>
+<% else %>
+  <%# 登録直後。埋めるべきマスを薄く見せて、1皿目を促す %>
+  <div class="mt-4 flex flex-col items-center gap-4 text-center">
+    <div class="grid w-full grid-cols-10 gap-[5px] opacity-40" aria-hidden="true">
+      <% 30.times do %>
+        <span class="aspect-square w-full rounded-[3px] bg-track"></span>
+      <% end %>
     </div>
-  <% end %>
-</section>
+
+    <p class="text-base font-bold text-ink-900">まだ1皿も記録がありません</p>
+    <p class="text-pretty text-[13px] leading-relaxed text-ink-700">
+      作った料理を1品記録すると、ここにマスが埋まっていきます。<br>
+      レシピ本の登録は後からでもかまいません。
+    </p>
+
+    <%= link_to "📚 レシピ本を登録する", new_recipe_book_path,
+          class: "mt-1 flex h-12 items-center rounded-full border border-paper-400 bg-paper-100 px-5 text-sm font-bold text-ink-700" %>
+  </div>
+<% end %>
 
 <% if @recent_records.any? %>
   <section class="mt-6 flex flex-col gap-2.5">

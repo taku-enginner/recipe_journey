@@ -25,6 +25,9 @@
   <%= form.submit "ログイン",
         class: "mt-1.5 h-[58px] rounded-full bg-tomato text-lg font-bold text-white shadow-[0_8px_20px_rgba(193,70,47,0.32)] active:translate-y-px" %>
 
+  <%= link_to "アカウントを作る", new_registration_path,
+        class: "flex h-12 items-center justify-center text-sm font-bold text-tomato" %>
+
   <%= link_to "パスワードを忘れた場合", new_password_path,
         class: "flex h-12 items-center justify-center text-[13px] text-ink-400" %>
 <% end %>

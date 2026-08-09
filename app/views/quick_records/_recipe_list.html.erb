@@ -3,7 +3,7 @@
     <li>
       <%= link_to new_recipe_book_recipe_cooking_record_path(recipe.recipe_book, recipe),
             data: { turbo_frame: "_top" },
-            class: "flex items-center gap-3 rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)]" do %>
+            class: "flex min-h-[68px] items-center gap-3 rounded-xl border border-paper-300 bg-paper-100 p-3 shadow-[0_2px_0_var(--color-paper-300)]" do %>
         <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-paper-200 text-2xl">
           <% if recipe.cooking_records.any? && (latest = recipe.cooking_records.max_by(&:cooked_at))&.image&.attached? %>
             <%= image_tag latest.image.variant(:thumb), class: "h-full w-full object-cover" %>

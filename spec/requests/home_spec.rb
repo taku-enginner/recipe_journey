@@ -15,11 +15,19 @@ RSpec.describe "Home", type: :request do
   describe "認証済み" do
     before { sign_in(user) }
 
-    it "レシピ本がないときは案内が出る" do
+    it "1皿も記録がないときは空のマス目と最初の1冊への導線が出る" do
       get root_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("まだレシピ本がありません")
+      expect(response.body).to include("まだ1皿も記録がありません")
+      expect(response.body).to include("レシピ本を登録する")
+    end
+
+    it "1皿も記録がないうちは累計を出さない（0 が2つ並ぶだけなので）" do
+      get root_path
+
+      expect(response.body).to include("今月")
+      expect(response.body).not_to include("累計")
     end
 
     it "今月と累計、本ごとの達成率、最近作った料理が出る" do
@@ -32,7 +40,26 @@ RSpec.describe "Home", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("至高のパスタ")
       expect(response.body).to include("カルボナーラ")
+      expect(response.body).to include("累計")
       expect(response.body).to include("達成率").or include("1 / 100")
+    end
+
+    describe "記録ボタンとフラッシュの重なり" do
+      it "フラッシュが無いときはヘッダー帯に被せる" do
+        get root_path
+
+        expect(response.body).to include("-mt-10")
+      end
+
+      it "フラッシュが出ているときは被せない（メッセージを覆うため）" do
+        book = create(:recipe_book, user: user)
+        delete recipe_book_path(book)
+
+        follow_redirect!
+
+        expect(response.body).to include("を削除しました")
+        expect(response.body).not_to include("-mt-10")
+      end
     end
 
     it "継続指標（連続日数）は出さない" do

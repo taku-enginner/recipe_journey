@@ -7,9 +7,9 @@ RSpec.describe "料理の旅", type: :system do
     sign_in_as(user)
 
     expect(page).to have_content("レシピジャーニー")
-    expect(page).to have_content("まだレシピ本がありません")
+    expect(page).to have_content("まだ1皿も記録がありません")
 
-    click_on "レシピ本を追加"
+    click_on "レシピ本を登録する"
     fill_in "タイトル", with: "至高のパスタ"
     fill_in "著者", with: "リュウジ"
     fill_in "全レシピ数", with: 4
