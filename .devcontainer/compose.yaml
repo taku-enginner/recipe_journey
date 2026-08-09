@@ -72,6 +72,12 @@ services:
     # 作り直しても消えないようにボリュームへ
     volumes:
       - mysql-data:/var/lib/mysql
+    # ホストの MySQL クライアント（GUI 含む）から直に覗くため。
+    # コンテナ間は DB_HOST=mysql の 3306 で足りるので、これは開発者の手元専用。
+    # bin/dev-db が立てる rj_mysql がホストの 3306 を使うため、既定は 3307 にしてある。
+    ports:
+      - "${DB_PORT_HOST:-3307}:3306"
+
     # depends_on の service_healthy 判定に使う
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-ppassword" ]
